@@ -476,10 +476,13 @@ function HelpdeskQrPage() {
                 <SelectTrigger>
                   <SelectValue placeholder="Pilih anggota workspace" />
                 </SelectTrigger>
-                <SelectContent>
+                    <SelectContent>
                   {(options.data?.members ?? []).map((member) => (
                     <SelectItem key={member.user_id} value={member.user_id}>
-                      {member.profile?.display_name || member.profile?.email || member.user_id}
+                      {member.profile?.display_name ||
+                        member.profile?.full_name ||
+                        member.profile?.email ||
+                        member.user_id}
                     </SelectItem>
                   ))}
                 </SelectContent>
