@@ -73,6 +73,7 @@ type MemberRow = {
   profile: {
     id: string;
     display_name: string | null;
+        full_name: string | null;
     email: string | null;
   } | null;
 };
