@@ -73,7 +73,11 @@ type MemberRow = {
   profile: {
     id: string;
     display_name: string | null;
+<<<<<<< HEAD
         full_name: string | null;
+=======
+    full_name: string | null;
+>>>>>>> 2cc4578 (Update konfigurasi atau isi file)
     email: string | null;
   } | null;
 };
