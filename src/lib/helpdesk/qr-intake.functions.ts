@@ -63,7 +63,7 @@ export const listQrIntakeOptions = createServerFn({ method: "GET" })
 
     const memberRows = (members ?? []) as Array<{ user_id: string; role: string }>;
     const memberIds = memberRows.map((member) => member.user_id);
-       let profileRows: Array<{
+    let profileRows: Array<{
       id: string;
       display_name: string | null;
       full_name: string | null;
@@ -78,6 +78,7 @@ export const listQrIntakeOptions = createServerFn({ method: "GET" })
         .in("id", memberIds);
       if (profileError) throw new Error(profileError.message);
       profileRows = (profiles ?? []) as typeof profileRows;
+    }
     const profilesById = new Map(profileRows.map((profile) => [profile.id, profile]));
     const memberOptions = memberRows.map((member) => ({
       user_id: member.user_id,

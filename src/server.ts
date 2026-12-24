@@ -24,6 +24,10 @@ async function normalizeCatastrophicSsrResponse(
   request: Request,
   response: Response,
 ): Promise<Response> {
+  // A client that has disconnected cannot receive the fallback page. h3 may
+  // turn the resulting abort into its generic 500 response; don't report that
+  // as an application-rendering failure.
+  if (request.signal.aborted) return response;
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
