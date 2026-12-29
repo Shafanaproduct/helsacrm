@@ -61,6 +61,54 @@ const healthColor: Record<string, string> = {
   critical: "text-destructive",
 };
 
+const indonesianLabels = {
+  priority: {
+    low: "Rendah",
+    medium: "Sedang",
+    high: "Tinggi",
+    urgent: "Urgent",
+  },
+  sentiment: {
+    positive: "Positif",
+    neutral: "Netral",
+    mixed: "Campuran",
+    negative: "Negatif",
+  },
+  health: {
+    excellent: "sangat baik",
+    good: "baik",
+    at_risk: "berisiko",
+    critical: "kritis",
+  },
+  severity: {
+    low: "Rendah",
+    medium: "Sedang",
+    high: "Tinggi",
+  },
+  qualification: {
+    stage: {
+      cold: "Dingin",
+      warm: "Hangat",
+      hot: "Panas",
+      qualified: "Terkualifikasi",
+      unqualified: "Tidak terkualifikasi",
+    },
+    budget: { unknown: "Tidak diketahui", low: "Rendah", medium: "Sedang", high: "Tinggi" },
+    authority: {
+      unknown: "Tidak diketahui",
+      influencer: "Pemberi pengaruh",
+      decision_maker: "Pengambil keputusan",
+    },
+    need: { unknown: "Tidak diketahui", weak: "Lemah", clear: "Jelas", urgent: "Urgent" },
+    timeline: {
+      unknown: "Tidak diketahui",
+      long: "Jangka panjang",
+      medium: "Sedang",
+      short: "Segera",
+    },
+  },
+};
+
 export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Props) {
   const fmtZoned = useZonedDateFormatter();
   const analyzeFn = useServerFn(analyzeOmnichannel);
@@ -83,7 +131,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
     events: number;
   } | null>(null);
   const [translateSrc, setTranslateSrc] = useState("");
-  const [translateTarget, setTranslateTarget] = useState("en");
+  const [translateTarget, setTranslateTarget] = useState("id");
   const [translateOut, setTranslateOut] = useState("");
 
   const analyze = useMutation({
@@ -109,13 +157,13 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
   });
   const saveNote = useMutation({
     mutationFn: (body: string) => saveNoteFn({ data: { workspaceId, contactId, body } }),
-    onSuccess: () => toast.success("CRM note saved"),
+    onSuccess: () => toast.success("Catatan CRM tersimpan"),
     onError: (e: Error) => toast.error(e.message),
   });
 
   const copy = (t: string) => {
     navigator.clipboard.writeText(t);
-    toast.success("Copied");
+    toast.success("Tersalin");
   };
 
   return (
@@ -124,17 +172,17 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
           <div>
-            <div className="text-sm font-semibold">Omnichannel AI</div>
+            <div className="text-sm font-semibold">AI Omnikanal</div>
             <div className="text-xs text-muted-foreground">
               {contactName
-                ? `Understanding ${contactName} across every channel`
-                : "Unified customer intelligence"}
+                ? `Memahami ${contactName} di seluruh kanal`
+                : "Intelijen pelanggan terpadu"}
             </div>
           </div>
         </div>
         <Button size="sm" onClick={() => analyze.mutate()} disabled={analyze.isPending}>
           <Sparkles className="h-4 w-4 mr-1.5" />
-          {analyze.isPending ? "Analyzing" : insight ? "Re-analyze" : "Analyze"}
+          {analyze.isPending ? "Menganalisis" : insight ? "Analisis ulang" : "Analisis"}
         </Button>
       </header>
 
@@ -142,23 +190,23 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
         <TabsList className="mx-4 mt-3 grid grid-cols-5">
           <TabsTrigger value="insight">
             <Activity className="h-3.5 w-3.5 " />
-            Insight
+            Wawasan
           </TabsTrigger>
           <TabsTrigger value="replies">
             <MessageSquareText className="h-3.5 w-3.5 " />
-            Replies
+            Balasan
           </TabsTrigger>
           <TabsTrigger value="search">
             <Search className="h-3.5 w-3.5 " />
-            Search
+            Cari
           </TabsTrigger>
           <TabsTrigger value="rollup">
             <Clock className="h-3.5 w-3.5 " />
-            Rollup
+            Ringkas
           </TabsTrigger>
           <TabsTrigger value="translate">
             <Languages className="h-3.5 w-3.5 " />
-            Translate
+            Terjemahkan
           </TabsTrigger>
         </TabsList>
 
@@ -173,21 +221,23 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
             ) : !insight ? (
               <div className="text-center py-10 text-sm text-muted-foreground">
                 <Sparkles className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                Run analysis to see summary, sentiment, intent, priority, health, risks,
-                opportunities, journey and lead qualification across every channel this customer has
-                used.
+                Jalankan analisis untuk melihat ringkasan, sentimen, niat, prioritas, kesehatan,
+                risiko, peluang, perjalanan, dan kualifikasi prospek di seluruh kanal yang digunakan
+                pelanggan.
               </div>
             ) : (
               <>
                 <section className="space-y-2">
                   <div className="flex flex-wrap gap-1.5">
-                    <Badge className={priorityColor[insight.priority]}>{insight.priority}</Badge>
-                    <Badge variant="outline" className={sentimentColor[insight.sentiment]}>
-                      {insight.sentiment}
+                    <Badge className={priorityColor[insight.priority]}>
+                      {indonesianLabels.priority[insight.priority]}
                     </Badge>
-                    <Badge variant="outline">intent: {insight.intent}</Badge>
-                    <Badge variant="outline">lang: {insight.language}</Badge>
-                    <Badge variant="outline">{insight.eventsAnalyzed} events</Badge>
+                    <Badge variant="outline" className={sentimentColor[insight.sentiment]}>
+                      {indonesianLabels.sentiment[insight.sentiment]}
+                    </Badge>
+                    <Badge variant="outline">niat: {insight.intent}</Badge>
+                    <Badge variant="outline">bahasa: {insight.language}</Badge>
+                    <Badge variant="outline">{insight.eventsAnalyzed} kejadian</Badge>
                     {insight.channelsUsed.map((c) => (
                       <Badge key={c} variant="secondary">
                         {c}
@@ -199,9 +249,11 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
 
                 <section>
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="text-xs font-medium text-muted-foreground">Customer health</div>
+                    <div className="text-xs font-medium text-muted-foreground">
+                      Kesehatan pelanggan
+                    </div>
                     <div className={`text-sm font-semibold ${healthColor[insight.healthLabel]}`}>
-                      {insight.health}/100 · {insight.healthLabel.replace("_", " ")}
+                      {insight.health}/100 · {indonesianLabels.health[insight.healthLabel]}
                     </div>
                   </div>
                   <Progress value={insight.health} />
@@ -210,7 +262,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                 {insight.risks.length > 0 && (
                   <section>
                     <div className="flex items-center gap-1.5 mb-2 text-xs font-medium">
-                      <AlertTriangle className="h-3.5 w-3.5 text-destructive" /> Risks
+                      <AlertTriangle className="h-3.5 w-3.5 text-destructive" /> Risiko
                     </div>
                     <ul className="space-y-1.5">
                       {insight.risks.map((r, i) => (
@@ -221,7 +273,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                               variant="outline"
                               className={r.severity === "high" ? "text-destructive" : ""}
                             >
-                              {r.severity}
+                              {indonesianLabels.severity[r.severity]}
                             </Badge>
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5">{r.reason}</p>
@@ -234,7 +286,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                 {insight.opportunities.length > 0 && (
                   <section>
                     <div className="flex items-center gap-1.5 mb-2 text-xs font-medium">
-                      <TrendingUp className="h-3.5 w-3.5 text-emerald-600" /> Opportunities
+                      <TrendingUp className="h-3.5 w-3.5 text-emerald-600" /> Peluang
                     </div>
                     <ul className="space-y-1.5">
                       {insight.opportunities.map((o, i) => (
@@ -252,46 +304,46 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
 
                 <section className="border rounded-control p-3 bg-muted/30">
                   <div className="flex items-center gap-1.5 mb-1 text-xs font-medium">
-                    <Target className="h-3.5 w-3.5" /> Next best action
+                    <Target className="h-3.5 w-3.5" /> Tindakan terbaik berikutnya
                   </div>
                   <div className="text-sm font-medium">{insight.nextAction.action}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    via {insight.nextAction.channel} · {insight.nextAction.when}
+                    melalui {insight.nextAction.channel} · {insight.nextAction.when}
                   </div>
                   <p className="text-xs mt-1">{insight.nextAction.reason}</p>
                 </section>
 
                 <section>
-                  <div className="text-xs font-medium mb-1.5">Customer journey</div>
+                  <div className="text-xs font-medium mb-1.5">Perjalanan pelanggan</div>
                   <p className="text-sm text-muted-foreground leading-relaxed">{insight.journey}</p>
                 </section>
 
                 <section className="border rounded-control p-3">
-                  <div className="text-xs font-medium mb-2">Lead qualification</div>
+                  <div className="text-xs font-medium mb-2">Kualifikasi prospek</div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="text-muted-foreground">Stage:</span>{" "}
-                      {insight.qualification.stage}
+                      <span className="text-muted-foreground">Tahap:</span>{" "}
+                      {indonesianLabels.qualification.stage[insight.qualification.stage]}
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Score:</span>{" "}
+                      <span className="text-muted-foreground">Skor:</span>{" "}
                       {insight.qualification.score}/100
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Budget:</span>{" "}
-                      {insight.qualification.budget}
+                      <span className="text-muted-foreground">Anggaran:</span>{" "}
+                      {indonesianLabels.qualification.budget[insight.qualification.budget]}
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Authority:</span>{" "}
-                      {insight.qualification.authority}
+                      <span className="text-muted-foreground">Wewenang:</span>{" "}
+                      {indonesianLabels.qualification.authority[insight.qualification.authority]}
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Need:</span>{" "}
-                      {insight.qualification.need}
+                      <span className="text-muted-foreground">Kebutuhan:</span>{" "}
+                      {indonesianLabels.qualification.need[insight.qualification.need]}
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Timeline:</span>{" "}
-                      {insight.qualification.timeline}
+                      <span className="text-muted-foreground">Jangka waktu:</span>{" "}
+                      {indonesianLabels.qualification.timeline[insight.qualification.timeline]}
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
@@ -303,7 +355,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                   <section className="border rounded-control p-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-medium">
-                        <StickyNote className="h-3.5 w-3.5" /> AI-generated CRM note
+                        <StickyNote className="h-3.5 w-3.5" /> Catatan CRM hasil AI
                       </div>
                       <div className="flex gap-1">
                         <Button size="sm" variant="ghost" onClick={() => copy(insight.crmNote)}>
@@ -316,7 +368,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                           disabled={saveNote.isPending}
                         >
                           <Save className="h-3.5 w-3.5 " />
-                          Save
+                          Simpan
                         </Button>
                       </div>
                     </div>
@@ -330,10 +382,10 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
           <TabsContent value="replies" className="p-4 space-y-3 m-0">
             {!insight ? (
               <div className="text-sm text-muted-foreground text-center py-8">
-                Run analysis to see suggested replies.
+                Jalankan analisis untuk melihat balasan yang disarankan.
               </div>
             ) : insight.suggestedReplies.length === 0 ? (
-              <div className="text-sm text-muted-foreground">No reply suggestions available.</div>
+              <div className="text-sm text-muted-foreground">Belum ada saran balasan.</div>
             ) : (
               insight.suggestedReplies.map((r, i) => (
                 <div key={i} className="border rounded-control p-3">
@@ -360,7 +412,7 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
           <TabsContent value="search" className="p-4 space-y-3 m-0">
             <div className="flex gap-2">
               <Input
-                placeholder="Ask anything about this customer's history"
+                placeholder="Tanyakan apa pun tentang riwayat pelanggan ini"
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && searchQ.length > 1 && search.mutate()}
@@ -401,7 +453,13 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                   variant={period === p ? "default" : "outline"}
                   onClick={() => setPeriod(p)}
                 >
-                  {p}
+                  {p === "week"
+                    ? "Minggu"
+                    : p === "month"
+                      ? "Bulan"
+                      : p === "quarter"
+                        ? "Kuartal"
+                        : "Semua"}
                 </Button>
               ))}
               <Button
@@ -410,13 +468,13 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
                 disabled={rollupM.isPending}
                 className="ml-auto"
               >
-                {rollupM.isPending ? "Summarizing" : "Summarize"}
+                {rollupM.isPending ? "Meringkas" : "Ringkas"}
               </Button>
             </div>
             {rollup && (
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-1.5">
-                  <Badge variant="outline">{rollup.events} events</Badge>
+                  <Badge variant="outline">{rollup.events} kejadian</Badge>
                   {rollup.channels.map((c) => (
                     <Badge key={c} variant="secondary">
                       {c}
@@ -437,31 +495,31 @@ export function AIOmnichannelPanel({ workspaceId, contactId, contactName }: Prop
 
           <TabsContent value="translate" className="p-4 space-y-3 m-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Target language:</span>
+              <span className="text-xs text-muted-foreground">Bahasa tujuan:</span>
               <Input
                 className="w-32"
                 value={translateTarget}
                 onChange={(e) => setTranslateTarget(e.target.value)}
-                placeholder="en"
+                placeholder="id"
               />
               <Button
                 size="sm"
                 onClick={() => translate.mutate()}
                 disabled={translate.isPending || !translateSrc}
               >
-                {translate.isPending ? "Translating" : "Translate"}
+                {translate.isPending ? "Menerjemahkan" : "Terjemahkan"}
               </Button>
             </div>
             <Textarea
               rows={5}
-              placeholder="Paste any message to translate"
+              placeholder="Tempel pesan yang akan diterjemahkan"
               value={translateSrc}
               onChange={(e) => setTranslateSrc(e.target.value)}
             />
             {translateOut && (
               <div className="border rounded-control p-3 bg-muted/30">
                 <div className="flex justify-between items-center mb-1.5">
-                  <span className="text-xs text-muted-foreground">Translation</span>
+                  <span className="text-xs text-muted-foreground">Hasil terjemahan</span>
                   <Button size="sm" variant="ghost" onClick={() => copy(translateOut)}>
                     <Copy className="h-3.5 w-3.5" />
                   </Button>

@@ -309,7 +309,7 @@ export const analyzeOmnichannel = createServerFn({ method: "POST" })
     const timeline = formatTimelineForAI(events);
     const channels = Array.from(new Set(events.map((e) => e.channel)));
 
-    const system = `You are ${BRAND_NAME} Omnichannel AI. You analyze the ENTIRE cross-channel history of a customer (WhatsApp, Instagram, Messenger, Telegram, Email, SMS, Live Chat, Calls, CRM events) and produce concise, honest, high-signal insights for a support/sales agent. Return STRICT JSON only. No prose outside JSON.`;
+    const system = `You are ${BRAND_NAME} Omnichannel AI. You analyze the ENTIRE cross-channel history of a customer (WhatsApp, Instagram, Messenger, Telegram, Email, SMS, Live Chat, Calls, CRM events) and produce concise, honest, high-signal insights for a support/sales agent. Respond in Bahasa Indonesia unless the customer's dominant language is clearly different. Return STRICT JSON only. No prose outside JSON.`;
 
     const schema = `{
   "summary": string (3-5 sentence executive summary of the current situation across ALL channels),
@@ -393,7 +393,7 @@ export const translateText = createServerFn({ method: "POST" })
       .parse(v),
   )
   .handler(async ({ data, context }): Promise<{ text: string; sourceLanguage: string }> => {
-    const system = `You are a professional translator. Preserve tone, formatting and business intent. Return JSON: { "text": string, "sourceLanguage": ISO code }`;
+    const system = `You are a professional translator. Preserve tone, formatting and business intent. Return JSON: { "text": string, "sourceLanguage": ISO code }. If the target language is Indonesian (id), translate naturally and accurately into Bahasa Indonesia.`;
     const user = `Translate to ${data.targetLanguage}${data.sourceLanguage ? ` from ${data.sourceLanguage}` : ""}. Text:\n\n${data.text}`;
     const raw = await ask(
       data.workspaceId,
@@ -437,7 +437,7 @@ export const summarizeTimeline = createServerFn({ method: "POST" })
       const filtered = events.filter((e) => new Date(e.at).getTime() >= cutoff);
       const contactCtx = await contactContext(sb, data.workspaceId, data.contactId);
 
-      const system = `You summarize omnichannel customer history for a busy agent. Be crisp and factual. Return JSON: { "summary": string (4-6 sentences), "highlights": string[] (5-8 concise bullets) }`;
+      const system = `You summarize omnichannel customer history for a busy agent. Be crisp and factual, and write the response in Bahasa Indonesia. Return JSON: { "summary": string (4-6 sentences), "highlights": string[] (5-8 concise bullets) }`;
       const user = `${contactCtx}\n\nPeriod: ${data.period}\n\nTIMELINE:\n${formatTimelineForAI(filtered) || "(no events)"}`;
       const raw = await ask(
         data.workspaceId,
@@ -485,7 +485,7 @@ export const aiSearchTimeline = createServerFn({ method: "POST" })
         .slice(0, 30)
         .map(({ e }) => e);
 
-      const system = `You are a search assistant grounded in a customer's cross-channel history. Only use the provided events. If unknown, say so. Return JSON: { "answer": string, "matches": [ { "at": ISO, "channel": string, "excerpt": string } ] } with up to 5 matches.`;
+      const system = `You are a search assistant grounded in a customer's cross-channel history. Only use the provided events. If unknown, say so. Write the answer and excerpts in Bahasa Indonesia. Return JSON: { "answer": string, "matches": [ { "at": ISO, "channel": string, "excerpt": string } ] } with up to 5 matches.`;
       const user = `Query: ${data.query}\n\nCANDIDATE EVENTS:\n${formatTimelineForAI(scored)}`;
       const raw = await ask(
         data.workspaceId,
