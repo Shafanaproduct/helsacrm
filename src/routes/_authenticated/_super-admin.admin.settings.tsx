@@ -84,7 +84,9 @@ function useSettings() {
   const save = useMutation({
     mutationFn: (input: { key: PlatformSettingKey; value: Values }) => setFn({ data: input }),
     onSuccess: (_r, v) => {
-      toast.success(`${v.key} saved`);
+      toast.success(
+        v.key === "landing_visibility" ? "Landing page visibility saved" : `${v.key} saved`,
+      );
       qc.invalidateQueries({ queryKey: ["admin", "platform-settings"] });
       // General/Branding drive the app shell (name, logo, favicon, accent) —
       // refresh the public branding cache so the change lands immediately.
@@ -494,6 +496,7 @@ function GeneralPanel() {
 function LandingPanel() {
   const { q, save, read } = useSettings();
   const saved = read("landing") as Record<string, string>;
+  const visibility = read("landing_visibility");
   const [d, patch, reset] = useLocalDraft(saved);
   const dirty = JSON.stringify(saved) !== JSON.stringify(d);
 
@@ -535,6 +538,24 @@ function LandingPanel() {
             View landing page <ExternalLink className="h-4 w-4 ml-1" />
           </a>
         </Button>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 rounded-control border p-3">
+        <div className="min-w-0">
+          <Label htmlFor="landing-page-enabled">Show public landing page</Label>
+          <p className="mt-1 text-xs text-muted-foreground">
+            When off, visitors to the homepage are sent to sign in. Other public pages remain
+            available.
+          </p>
+        </div>
+        <Switch
+          id="landing-page-enabled"
+          checked={visibility.enabled !== false}
+          disabled={save.isPending}
+          onCheckedChange={(enabled) =>
+            save.mutate({ key: "landing_visibility", value: { enabled } })
+          }
+        />
       </div>
 
       {LANDING_SECTIONS.map((section) => (

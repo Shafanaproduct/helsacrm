@@ -1,7 +1,7 @@
 /**
- * usePlatformRuntime — operational platform settings (maintenance mode,
- * feature toggles, auth methods, security policy, localization defaults)
- * from Super Admin → Platform Settings. Public: works signed-out too.
+ * usePlatformRuntime — operational platform settings (landing page visibility,
+ * maintenance mode, feature toggles, auth methods, security policy, localization
+ * defaults) from Super Admin → Platform Settings. Public: works signed-out too.
  */
 import { useQuery } from "@tanstack/react-query";
 import {

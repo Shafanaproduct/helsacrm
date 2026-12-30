@@ -23011,6 +23011,29 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      export_first_customer_messages: {
+        Args: {
+          _channels: string[];
+          _from?: string | null;
+          _limit?: number;
+          _to?: string | null;
+          _timezone?: string;
+          _workspace_id: string;
+        };
+        Returns: {
+          body: string | null;
+          channel: string;
+          channel_account_id: string | null;
+          contact_id: string;
+          contact_name: string | null;
+          contact_phone: string | null;
+          conversation_id: string;
+          first_message_at: string;
+          first_message_id: string;
+          media_type: string | null;
+          message_type: string;
+        }[];
+      };
       get_audit_trail: {
         Args: {
           _categories?: string[];
@@ -23490,6 +23513,7 @@ export type Database = {
         | "campaigns"
         | "conversations"
         | "messages"
+        | "first_customer_messages"
         | "tasks"
         | "activities";
       export_format: "pdf" | "excel" | "csv" | "json";
@@ -23838,6 +23862,7 @@ export const Constants = {
         "campaigns",
         "conversations",
         "messages",
+        "first_customer_messages",
         "tasks",
         "activities",
       ],

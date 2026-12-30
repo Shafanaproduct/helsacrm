@@ -38,6 +38,7 @@ export const PLATFORM_SETTING_KEYS = [
   "pwa",
   "analytics",
   "landing",
+  "landing_visibility",
 ] as const;
 export type PlatformSettingKey = (typeof PLATFORM_SETTING_KEYS)[number];
 

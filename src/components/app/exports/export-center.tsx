@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -40,7 +41,7 @@ import {
   getExportDownloadUrl,
   listReportOptions,
 } from "@/lib/exports/exports.functions";
-import { useZonedDateFormatter } from "@/hooks/use-timezone";
+import { useTenantTimezone, useZonedDateFormatter } from "@/hooks/use-timezone";
 
 interface Props {
   workspaceId: string;
@@ -57,6 +58,7 @@ const DATASET_CATEGORY_LABELS: Record<string, string> = {
 
 export function ExportCenter({ workspaceId, canManage }: Props) {
   const qc = useQueryClient();
+  const timezone = useTenantTimezone();
   const fmtZoned = useZonedDateFormatter("id-ID");
   const list = useServerFn(listExportJobs);
   const create = useServerFn(createExportJob);
@@ -90,6 +92,7 @@ export function ExportCenter({ workspaceId, canManage }: Props) {
     from: "",
     to: "",
     limit: 5000,
+    channels: ["whatsapp", "instagram"] as ("whatsapp" | "instagram")[],
   });
 
   const createMut = useMutation({
@@ -110,6 +113,9 @@ export function ExportCenter({ workspaceId, canManage }: Props) {
             from: form.from || undefined,
             to: form.to || undefined,
             limit: form.limit,
+            ...(form.dataset === "first_customer_messages"
+              ? { channels: form.channels, timezone }
+              : {}),
           },
         },
       }),
@@ -194,6 +200,34 @@ export function ExportCenter({ workspaceId, canManage }: Props) {
               </SelectContent>
             </Select>
           </div>
+
+          {form.dataset === "first_customer_messages" && (
+            <div className="space-y-2">
+              <Label>Kanal</Label>
+              <div className="space-y-2 rounded-control border border-border/60 p-3">
+                {(["whatsapp", "instagram"] as const).map((channel) => (
+                  <label key={channel} className="flex cursor-pointer items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={form.channels.includes(channel)}
+                      onCheckedChange={(checked) =>
+                        setForm({
+                          ...form,
+                          channels: checked
+                            ? [...form.channels, channel]
+                            : form.channels.filter((item) => item !== channel),
+                        })
+                      }
+                    />
+                    {channel === "whatsapp" ? "WhatsApp" : "Instagram"}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                <span className="block">Pesan masuk non-internal pertama per percakapan.</span>
+                <span className="block">Filter tanggal mengikuti waktu pesan pertama.</span>
+              </p>
+            </div>
+          )}
 
           {form.dataset === "report" && (
             <div className="space-y-2">
@@ -313,7 +347,11 @@ export function ExportCenter({ workspaceId, canManage }: Props) {
           <Button
             className="w-full"
             onClick={() => createMut.mutate()}
-            disabled={createMut.isPending || (form.dataset === "report" && !form.reportId)}
+            disabled={
+              createMut.isPending ||
+              (form.dataset === "report" && !form.reportId) ||
+              (form.dataset === "first_customer_messages" && form.channels.length === 0)
+            }
           >
             {createMut.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

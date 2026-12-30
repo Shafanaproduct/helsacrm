@@ -5,7 +5,7 @@ import { BRAND_NAME } from "@/lib/branding/brand";
 import { Fragment, useState, useEffect, useRef, type ReactNode } from "react";
 import { docsUrl } from "@/lib/docs/links";
 import { SHOW_RESOURCE_LINKS } from "@/lib/docs/visibility";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import {
   MessagesSquare,
   Sparkles,
@@ -125,11 +125,19 @@ import { platformBrandingQueryOptions } from "@/hooks/use-platform-branding";
 import { useLandingContent } from "@/lib/marketing/landing-overrides";
 import { useTenantCurrency } from "@/hooks/use-currency";
 import { redirectSignedInFromMarketing } from "@/lib/auth/marketing-redirect";
+import { getPlatformRuntimeConfig } from "@/lib/admin/platform-runtime.functions";
 
 export const Route = createFileRoute("/")({
   ssr: false,
   beforeLoad: redirectSignedInFromMarketing,
-  loader: ({ context }) => context.queryClient.ensureQueryData(platformBrandingQueryOptions()),
+  loader: async ({ context }) => {
+    const [branding, runtime] = await Promise.all([
+      context.queryClient.ensureQueryData(platformBrandingQueryOptions()),
+      getPlatformRuntimeConfig(),
+    ]);
+    if (!runtime.landingPage.enabled) throw redirect({ to: "/auth", replace: true });
+    return branding;
+  },
   head: ({ loaderData: branding }) => {
     // `head` can run before the loader has resolved, so branding may be absent.
     const platformName = branding?.platformName ?? BRAND_NAME;

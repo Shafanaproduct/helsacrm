@@ -12,6 +12,18 @@ export interface DatasetResult {
 
 const DEFAULT_LIMIT = 5000;
 
+function parseExportDate(value: unknown, label: string): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error(`${label} tidak valid.`);
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`${label} tidak valid.`);
+  }
+  return value;
+}
+
 type Selector = {
   table: string;
   columns: string[];
@@ -19,7 +31,7 @@ type Selector = {
   order?: { column: string; ascending?: boolean };
 };
 
-const SELECTORS: Record<Exclude<ExportDataset, "report">, Selector> = {
+const SELECTORS: Record<Exclude<ExportDataset, "report" | "first_customer_messages">, Selector> = {
   crm_contacts: {
     table: "contacts",
     columns: [
@@ -175,6 +187,54 @@ export async function fetchDataset(
       columns: ["info"],
       rows: [{ info: "This report has not been run yet." }],
       title: report?.name ?? "Report",
+    };
+  }
+
+  if (dataset === "first_customer_messages") {
+    const channels = filters.channels;
+    if (
+      !Array.isArray(channels) ||
+      channels.length === 0 ||
+      channels.some((channel) => channel !== "whatsapp" && channel !== "instagram")
+    ) {
+      throw new Error("Pilih setidaknya satu kanal WhatsApp atau Instagram.");
+    }
+
+    const from = parseExportDate(filters.from, "Tanggal mulai");
+    const to = parseExportDate(filters.to, "Tanggal akhir");
+    const timezone = typeof filters.timezone === "string" ? filters.timezone : "UTC";
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format();
+    } catch {
+      throw new Error("Zona waktu ekspor tidak valid.");
+    }
+
+    const { data, error } = await sbAny(supabase).rpc("export_first_customer_messages", {
+      _workspace_id: workspaceId,
+      _channels: channels,
+      _from: from,
+      _to: to,
+      _timezone: timezone,
+      _limit: Math.min(Math.max(Number(filters.limit) || DEFAULT_LIMIT, 1), 50000),
+    });
+    if (error) throw error;
+    const rows = (data ?? []) as unknown as Record<string, unknown>[];
+    return {
+      columns: [
+        "conversation_id",
+        "contact_id",
+        "contact_name",
+        "contact_phone",
+        "channel",
+        "channel_account_id",
+        "first_message_id",
+        "first_message_at",
+        "message_type",
+        "media_type",
+        "body",
+      ],
+      rows,
+      title: "First Customer Messages",
     };
   }
 

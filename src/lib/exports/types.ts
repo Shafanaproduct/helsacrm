@@ -8,6 +8,7 @@ export type ExportDataset =
   | "campaigns"
   | "conversations"
   | "messages"
+  | "first_customer_messages"
   | "tasks"
   | "activities";
 
@@ -22,6 +23,8 @@ export interface ExportFilters {
   to?: string;
   status?: string;
   tags?: string[];
+  channels?: ("whatsapp" | "instagram")[];
+  timezone?: string;
   limit?: number;
   [key: string]: unknown;
 }
@@ -82,6 +85,12 @@ export const DATASET_CATALOG: DatasetOption[] = [
     id: "messages",
     label: "Pesan",
     description: "Entri log untuk setiap pesan",
+    category: "conversations",
+  },
+  {
+    id: "first_customer_messages",
+    label: "Pesan pertama pelanggan",
+    description: "Pesan masuk pertama per percakapan WhatsApp dan Instagram",
     category: "conversations",
   },
   {

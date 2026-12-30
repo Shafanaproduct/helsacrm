@@ -9,6 +9,7 @@
  *  - maintenance   → maintenance / read-only mode for the whole platform
  *  - feature_flags → which modules are visible platform-wide
  *  - authentication→ which sign-in methods the /auth page may offer
+ *  - landing_visibility → whether the public homepage is available
  *  - security      → session timeout + password policy shown to users
  *  - localization  → default language / currency / timezone / formats
  *
@@ -78,6 +79,9 @@ export type PlatformWhatsAppCta = {
 };
 
 export type PlatformRuntimeConfig = {
+  landingPage: {
+    enabled: boolean;
+  };
   maintenance: MaintenanceConfig;
   features: Record<string, boolean>;
   auth: PlatformAuthConfig;
@@ -112,6 +116,7 @@ export const PLATFORM_FEATURE_DEFAULTS: Record<string, boolean> = {
 };
 
 export const PLATFORM_RUNTIME_FALLBACK: PlatformRuntimeConfig = {
+  landingPage: { enabled: true },
   maintenance: { enabled: false, readOnly: false, message: null, scheduledAt: null, endsAt: null },
   features: { ...PLATFORM_FEATURE_DEFAULTS },
   auth: {
@@ -204,6 +209,7 @@ export const getPlatformRuntimeConfig = createServerFn({ method: "GET" }).handle
         "localization",
         "general",
         "analytics",
+        "landing_visibility",
       ]);
 
     if (error || !data) return PLATFORM_RUNTIME_FALLBACK;
@@ -225,6 +231,7 @@ export const getPlatformRuntimeConfig = createServerFn({ method: "GET" }).handle
     const l = byKey["localization"] ?? {};
     const g = byKey["general"] ?? {};
     const an = byKey["analytics"] ?? {};
+    const landing = byKey["landing_visibility"] ?? {};
     const fb = PLATFORM_RUNTIME_FALLBACK;
 
     const scheduledAt = optText(m["scheduled_at"], 40);
@@ -237,6 +244,9 @@ export const getPlatformRuntimeConfig = createServerFn({ method: "GET" }).handle
     }
 
     return {
+      landingPage: {
+        enabled: bool(landing["enabled"], fb.landingPage.enabled),
+      },
       maintenance: {
         enabled: bool(m["enabled"], false) && inWindow,
         readOnly: bool(m["read_only"], false) && inWindow,

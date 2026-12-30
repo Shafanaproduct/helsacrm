@@ -23,7 +23,6 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/about", changefreq: "monthly", priority: "0.8" },
           { path: "/features", changefreq: "monthly", priority: "0.8" },
           { path: "/pricing", changefreq: "monthly", priority: "0.8" },
@@ -38,25 +37,39 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/legal/dpa", changefreq: "yearly", priority: "0.5" },
         ];
 
+        let landingPageEnabled = true;
         try {
           const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
 
-          const [{ data: eventTypes }, { data: bookingPages }, { data: publicCards }] =
-            await Promise.all([
-              supabaseAdmin
-                .from("booking_event_types")
-                .select("slug, updated_at")
-                .eq("is_active", true),
-              sbAny(supabaseAdmin)
-                .from("booking_pages")
-                .select("slug, updated_at")
-                .eq("is_active", true),
-              supabaseAdmin
-                .from("vcards")
-                .select("slug, updated_at")
-                .eq("is_public", true)
-                .is("revoked_at", null),
-            ]);
+          const [
+            { data: landingVisibility },
+            { data: eventTypes },
+            { data: bookingPages },
+            { data: publicCards },
+          ] = await Promise.all([
+            supabaseAdmin
+              .from("settings")
+              .select("value")
+              .eq("scope", "platform")
+              .eq("key", "landing_visibility")
+              .maybeSingle(),
+            supabaseAdmin
+              .from("booking_event_types")
+              .select("slug, updated_at")
+              .eq("is_active", true),
+            sbAny(supabaseAdmin)
+              .from("booking_pages")
+              .select("slug, updated_at")
+              .eq("is_active", true),
+            supabaseAdmin
+              .from("vcards")
+              .select("slug, updated_at")
+              .eq("is_public", true)
+              .is("revoked_at", null),
+          ]);
+
+          const visibility = landingVisibility?.value as { enabled?: unknown } | null;
+          landingPageEnabled = visibility?.enabled !== false;
 
           for (const eventType of eventTypes ?? []) {
             if (eventType.slug) {
@@ -93,6 +106,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         } catch (err) {
           // Static entries are still valid; log the failure so it doesn't silently break.
           console.error("Failed to load dynamic sitemap entries:", err);
+        }
+
+        if (landingPageEnabled) {
+          entries.unshift({ path: "/", changefreq: "weekly", priority: "1.0" });
         }
 
         const urls = entries.map((e) => {

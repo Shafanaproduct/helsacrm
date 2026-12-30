@@ -102,10 +102,15 @@ const AnalyticsSchema = z
     }
   });
 
+const LandingVisibilitySchema = z.object({
+  enabled: z.boolean(),
+});
+
 const KEY_SCHEMAS: Partial<Record<string, z.ZodTypeAny>> = {
   general: GeneralSchema,
   branding: BrandingSchema,
   analytics: AnalyticsSchema,
+  landing_visibility: LandingVisibilitySchema,
 };
 
 export function validatePlatformSettingValue(key: string, value: Record<string, unknown>) {

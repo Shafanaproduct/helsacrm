@@ -7,30 +7,97 @@ import { sbAny } from "@/lib/supabase/untyped";
 
 const uuid = z.string().uuid();
 
-const createInput = z.object({
-  workspaceId: uuid,
-  name: z.string().min(1).max(160),
-  description: z.string().max(500).optional(),
-  dataset: z.enum([
-    "report",
-    "crm_contacts",
-    "crm_companies",
-    "crm_deals",
-    "crm_leads",
-    "campaigns",
-    "conversations",
-    "messages",
-    "tasks",
-    "activities",
-  ]),
-  format: z.enum(["pdf", "excel", "csv", "json"]),
-  reportId: uuid.optional().nullable(),
-  filters: z.record(z.string(), z.unknown()).optional().default({}),
-  columns: z.array(z.string()).optional().default([]),
-  recurrence: z.enum(["once", "daily", "weekly", "monthly", "quarterly", "yearly"]).default("once"),
-  visibility: z.enum(["private", "workspace"]).default("private"),
-  runAt: z.string().datetime().optional().nullable(),
-});
+const createInput = z
+  .object({
+    workspaceId: uuid,
+    name: z.string().min(1).max(160),
+    description: z.string().max(500).optional(),
+    dataset: z.enum([
+      "report",
+      "crm_contacts",
+      "crm_companies",
+      "crm_deals",
+      "crm_leads",
+      "campaigns",
+      "conversations",
+      "messages",
+      "first_customer_messages",
+      "tasks",
+      "activities",
+    ]),
+    format: z.enum(["pdf", "excel", "csv", "json"]),
+    reportId: uuid.optional().nullable(),
+    filters: z.record(z.string(), z.unknown()).optional().default({}),
+    columns: z.array(z.string()).optional().default([]),
+    recurrence: z
+      .enum(["once", "daily", "weekly", "monthly", "quarterly", "yearly"])
+      .default("once"),
+    visibility: z.enum(["private", "workspace"]).default("private"),
+    runAt: z.string().datetime().optional().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.dataset !== "first_customer_messages") return;
+    const channels = data.filters?.channels;
+    if (
+      !Array.isArray(channels) ||
+      channels.length === 0 ||
+      channels.some((channel) => channel !== "whatsapp" && channel !== "instagram")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["filters", "channels"],
+        message: "Pilih setidaknya satu kanal WhatsApp atau Instagram.",
+      });
+    }
+
+    for (const field of ["from", "to"] as const) {
+      const value = data.filters?.[field];
+      if (value == null || value === "") continue;
+      const parsedDate = typeof value === "string" ? new Date(`${value}T00:00:00.000Z`) : null;
+      if (
+        typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+        !parsedDate ||
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== value
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["filters", field],
+          message: `Tanggal ${field === "from" ? "mulai" : "akhir"} tidak valid.`,
+        });
+      }
+    }
+
+    const from = data.filters?.from;
+    const to = data.filters?.to;
+    if (typeof from === "string" && typeof to === "string" && from > to) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["filters", "to"],
+        message: "Tanggal akhir harus sama atau setelah tanggal mulai.",
+      });
+    }
+
+    const timezone = data.filters?.timezone;
+    if (timezone != null && typeof timezone !== "string") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["filters", "timezone"],
+        message: "Zona waktu ekspor tidak valid.",
+      });
+    } else if (typeof timezone === "string") {
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format();
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          path: ["filters", "timezone"],
+          message: "Zona waktu ekspor tidak valid.",
+        });
+      }
+    }
+  });
 
 export const createExportJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

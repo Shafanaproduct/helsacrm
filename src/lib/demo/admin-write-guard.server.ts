@@ -80,6 +80,7 @@ const ALLOWED_RPCS = new Set([
   "enforce_rate_limit",
   "ensure_personal_organization",
   "export_jobs_claim_batch",
+  "export_first_customer_messages",
   "increment_install_count",
   "outbox_claim_batch",
   "claim_expired_media",
