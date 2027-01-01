@@ -43,13 +43,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/usage")({
-  staticData: { breadcrumb: "Usage" },
+  staticData: { breadcrumb: "Penggunaan" },
   head: () => ({
     meta: [
-      { title: "Usage & Metering" },
+      { title: "Penggunaan & Pengukuran" },
       {
         name: "description",
-        content: "Realtime usage across your workspace with billing alerts and thresholds.",
+        content:
+          "Pantau penggunaan ruang kerja secara langsung beserta ambang batas dan peringatan penagihan.",
       },
     ],
   }),
@@ -67,8 +68,8 @@ function formatValue(value: number, unit: string): string {
     }
     return `${v.toFixed(v >= 100 ? 0 : 1)} ${units[i]}`;
   }
-  if (unit === "tokens") return value.toLocaleString() + " tok";
-  return value.toLocaleString();
+  if (unit === "tokens") return value.toLocaleString("id-ID") + " token";
+  return value.toLocaleString("id-ID");
 }
 
 function statusColor(percent: number | null): string {
@@ -138,7 +139,7 @@ function UsagePage() {
   const evalMut = useMutation({
     mutationFn: () => evalFn({ data: { organization_id: orgId! } }),
     onSuccess: (r) => {
-      toast.success(`${r.triggered_count} alert${r.triggered_count === 1 ? "" : "s"} evaluated`);
+      toast.success(`${r.triggered_count} peringatan diperiksa`);
       qc.invalidateQueries({ queryKey: ["usage-alerts", orgId] });
     },
   });
@@ -149,8 +150,8 @@ function UsagePage() {
   return (
     <div className="flex min-h-screen w-full flex-col">
       <AppTopbar
-        title="Usage & Metering"
-        subtitle="Realtime workspace usage with billing thresholds and alerts."
+        title="Penggunaan & Pengukuran"
+        subtitle="Pantau penggunaan ruang kerja, ambang batas penagihan, dan peringatan secara langsung."
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -160,7 +161,7 @@ function UsagePage() {
               disabled={summaryQ.isFetching}
             >
               <RefreshCw className={`h-4 w-4 ${summaryQ.isFetching ? "animate-spin" : ""}`} />
-              Refresh
+              Muat ulang
             </Button>
             <Button
               size="sm"
@@ -168,7 +169,7 @@ function UsagePage() {
               disabled={evalMut.isPending || !orgId}
             >
               <Zap className="h-4 w-4" />
-              Evaluate alerts
+              Periksa peringatan
             </Button>
           </div>
         }
@@ -180,7 +181,7 @@ function UsagePage() {
               <AlertTriangle className="mt-0.5 h-5 w-5 text-orange-500" />
               <div className="flex-1 text-sm">
                 <p className="font-medium">
-                  {critical.length} meter{critical.length === 1 ? "" : "s"} near or over your limit
+                  {critical.length} indikator mendekati atau melewati batas
                 </p>
                 <p className="text-muted-foreground">{critical.map((c) => c.name).join(", ")}</p>
               </div>
@@ -191,10 +192,10 @@ function UsagePage() {
         <Tabs defaultValue="realtime" className="w-full">
           <TabsList>
             <TabsTrigger value="realtime">
-              <Activity className="h-4 w-4" /> Realtime
+              <Activity className="h-4 w-4" /> Langsung
             </TabsTrigger>
             <TabsTrigger value="alerts">
-              <Bell className="h-4 w-4" /> Alerts ({alertsQ.data?.length ?? 0})
+              <Bell className="h-4 w-4" /> Peringatan ({alertsQ.data?.length ?? 0})
             </TabsTrigger>
           </TabsList>
 
@@ -210,8 +211,8 @@ function UsagePage() {
             </div>
             {summaryQ.data && (
               <p className="mt-4 text-xs text-muted-foreground">
-                Period: {new Date(summaryQ.data.period_start).toLocaleDateString()} →{" "}
-                {new Date(summaryQ.data.period_end).toLocaleDateString()}
+                Periode: {new Date(summaryQ.data.period_start).toLocaleDateString("id-ID")} →{" "}
+                {new Date(summaryQ.data.period_end).toLocaleDateString("id-ID")}
               </p>
             )}
           </TabsContent>
@@ -245,24 +246,24 @@ function MeterCard({ meter }: { meter: UsageMeterRow }) {
             {formatValue(meter.used, meter.unit)}
           </div>
           {cap && cap > 0 && (
-            <div className="text-xs text-muted-foreground">of {formatValue(cap, meter.unit)}</div>
+            <div className="text-xs text-muted-foreground">dari {formatValue(cap, meter.unit)}</div>
           )}
         </div>
         {meter.percent != null && (
           <>
             <Progress value={meter.percent} className="h-1.5" />
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>{meter.percent.toFixed(1)}% used</span>
+              <span>{meter.percent.toFixed(1)}% digunakan</span>
               {meter.hard_limit != null && (
                 <Badge variant="outline" className="text-[11px]">
-                  Hard limit
+                  Batas keras
                 </Badge>
               )}
             </div>
           </>
         )}
         {meter.percent == null && cap === null && (
-          <div className="text-xs text-muted-foreground">Unlimited</div>
+          <div className="text-xs text-muted-foreground">Tanpa batas</div>
         )}
       </CardContent>
     </Card>
@@ -315,18 +316,18 @@ function AlertsSection({
   const saveMut = useMutation({
     mutationFn: (input: AlertPayload) => upsertFn({ data: input }),
     onSuccess: () => {
-      toast.success("Alert saved");
+      toast.success("Peringatan disimpan");
       setOpen(false);
       setEditing(null);
       onSaved();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Save failed"),
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Gagal menyimpan"),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => deleteFn({ data: { id } }),
     onSuccess: () => {
-      toast.success("Alert deleted");
+      toast.success("Peringatan dihapus");
       onSaved();
     },
   });
@@ -345,7 +346,7 @@ function AlertsSection({
         >
           <DialogTrigger asChild>
             <Button size="sm">
-              <Plus className="h-4 w-4" /> New alert
+              <Plus className="h-4 w-4" /> Peringatan baru
             </Button>
           </DialogTrigger>
           <AlertDialog
@@ -362,8 +363,10 @@ function AlertsSection({
         <Card>
           <CardContent className="flex flex-col items-center gap-2 py-10 text-center text-sm text-muted-foreground">
             <Bell className="h-8 w-8 opacity-40" />
-            <p>No usage alerts yet.</p>
-            <p className="text-xs">Get notified when you approach billing thresholds.</p>
+            <p>Belum ada peringatan penggunaan.</p>
+            <p className="text-xs">
+              Dapatkan notifikasi saat penggunaan mendekati ambang penagihan.
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -374,18 +377,23 @@ function AlertsSection({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{meterName(a.meter_code)}</span>
-                    {!a.is_active && <Badge variant="outline">Paused</Badge>}
-                    {a.block_on_exceed && <Badge variant="destructive">Blocks on exceed</Badge>}
+                    {!a.is_active && <Badge variant="outline">Dijeda</Badge>}
+                    {a.block_on_exceed && (
+                      <Badge variant="destructive">Blokir saat terlampaui</Badge>
+                    )}
                   </div>
                   <div className="mt-1 text-sm text-muted-foreground">
-                    Trigger when usage ≥{" "}
+                    Beri peringatan saat penggunaan ≥{" "}
                     <span className="font-medium text-foreground">
                       {a.threshold_type === "percent"
                         ? `${a.threshold_value}%`
-                        : a.threshold_value.toLocaleString()}
+                        : a.threshold_value.toLocaleString("id-ID")}
                     </span>
                     {a.last_triggered_at && (
-                      <> · last triggered {new Date(a.last_triggered_at).toLocaleString()}</>
+                      <>
+                        {" "}
+                        · terakhir dipicu {new Date(a.last_triggered_at).toLocaleString("id-ID")}
+                      </>
                     )}
                   </div>
                 </div>
@@ -398,13 +406,13 @@ function AlertsSection({
                       setOpen(true);
                     }}
                   >
-                    Edit
+                    Ubah
                   </Button>
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={() => {
-                      if (confirm("Delete this alert?")) deleteMut.mutate(a.id);
+                      if (confirm("Hapus peringatan ini?")) deleteMut.mutate(a.id);
                     }}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -473,14 +481,14 @@ function AlertDialog({
   return (
     <DialogContent className="max-w-lg">
       <DialogHeader>
-        <DialogTitle>{editing ? "Edit alert" : "New usage alert"}</DialogTitle>
+        <DialogTitle>{editing ? "Ubah peringatan" : "Peringatan penggunaan baru"}</DialogTitle>
         <DialogDescription>
-          Get notified when a meter crosses a threshold this billing period.
+          Dapatkan notifikasi saat indikator melewati ambang batas pada periode penagihan ini.
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-4">
         <div>
-          <Label>Meter</Label>
+          <Label>Indikator</Label>
           <Select value={meterCode} onValueChange={setMeterCode}>
             <SelectTrigger>
               <SelectValue />
@@ -496,7 +504,7 @@ function AlertDialog({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label>Threshold type</Label>
+            <Label>Jenis ambang batas</Label>
             <Select
               value={thresholdType}
               onValueChange={(v) => setThresholdType(v as "percent" | "absolute")}
@@ -505,13 +513,13 @@ function AlertDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="percent">% of limit</SelectItem>
-                <SelectItem value="absolute">Absolute value</SelectItem>
+                <SelectItem value="percent">% dari batas</SelectItem>
+                <SelectItem value="absolute">Nilai absolut</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>Value</Label>
+            <Label>Nilai</Label>
             <Input
               type="number"
               value={thresholdValue}
@@ -521,24 +529,24 @@ function AlertDialog({
           </div>
         </div>
         <div>
-          <Label>Notify emails (comma-separated)</Label>
+          <Label>Email notifikasi (pisahkan dengan koma)</Label>
           <Input
             value={notifyEmails}
             onChange={(e) => setNotifyEmails(e.target.value)}
-            placeholder="admin@company.com, billing@company.com"
+            placeholder="admin@perusahaan.com, penagihan@perusahaan.com"
           />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="in-app">In-app notification</Label>
+            <Label htmlFor="in-app">Notifikasi dalam aplikasi</Label>
             <Switch id="in-app" checked={notifyInApp} onCheckedChange={setNotifyInApp} />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="block">Block operations when exceeded</Label>
+            <Label htmlFor="block">Blokir operasi saat batas terlampaui</Label>
             <Switch id="block" checked={blockOnExceed} onCheckedChange={setBlockOnExceed} />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="active">Active</Label>
+            <Label htmlFor="active">Aktif</Label>
             <Switch id="active" checked={isActive} onCheckedChange={setIsActive} />
           </div>
         </div>
@@ -563,7 +571,7 @@ function AlertDialog({
             })
           }
         >
-          {pending ? "Saving" : editing ? "Save changes" : "Create alert"}
+          {pending ? "Menyimpan" : editing ? "Simpan perubahan" : "Buat peringatan"}
         </Button>
       </DialogFooter>
     </DialogContent>

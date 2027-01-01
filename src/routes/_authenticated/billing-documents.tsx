@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { id } from "date-fns/locale";
 import {
   FileText,
   Plus,
@@ -58,6 +59,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { IdrEstimate, IdrEstimateProvider } from "@/components/app/billing/idr-estimate";
 
 import {
   listBillingDocuments,
@@ -83,14 +85,14 @@ import { formatInTimezone } from "@/lib/datetime/timezone";
 
 export const Route = createFileRoute("/_authenticated/billing-documents")({
   beforeLoad: requireWorkspaceRole("owner", "admin"),
-  staticData: { breadcrumb: "Billing Documents" },
+  staticData: { breadcrumb: "Dokumen penagihan" },
   head: () => ({
     meta: [
-      { title: "Billing Documents" },
+      { title: "Dokumen penagihan" },
       {
         name: "description",
         content:
-          "Manage invoices, credit notes, receipts, and refund receipts with branded templates, tax rules, and localization.",
+          "Kelola faktur, nota kredit, tanda terima, dan pengembalian dana dengan templat, aturan pajak, dan pengaturan lokal.",
       },
     ],
   }),
@@ -105,13 +107,14 @@ const DOC_ICONS: Record<DocType, typeof FileText> = {
   refund_receipt: RefreshCw,
 };
 const DOC_LABELS: Record<DocType, string> = {
-  invoice: "Invoices",
-  credit_note: "Credit notes",
-  receipt: "Receipts",
-  refund_receipt: "Refund receipts",
+  invoice: "Faktur",
+  credit_note: "Nota kredit",
+  receipt: "Tanda terima",
+  refund_receipt: "Tanda terima pengembalian dana",
 };
 
 const LOCALES = [
+  { value: "id-ID", label: "Bahasa Indonesia" },
   { value: "en-US", label: "English (US)" },
   { value: "en-GB", label: "English (UK)" },
   { value: "de-DE", label: "Deutsch" },
@@ -125,6 +128,7 @@ const LOCALES = [
 ];
 
 const CURRENCIES = [
+  "IDR",
   "USD",
   "EUR",
   "GBP",
@@ -148,10 +152,6 @@ const CURRENCIES = [
   "ZMW",
 ];
 
-function money(cents: number, currency: string, locale = "en-US") {
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
-}
-
 function statusBadge(status: string) {
   const variants: Record<string, string> = {
     draft: "bg-muted text-muted-foreground",
@@ -161,14 +161,30 @@ function statusBadge(status: string) {
     void: "bg-red-500/15 text-red-600 dark:text-red-400",
     refunded: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
   };
+  const labels: Record<string, string> = {
+    draft: "Draf",
+    issued: "Diterbitkan",
+    sent: "Terkirim",
+    paid: "Lunas",
+    void: "Dibatalkan",
+    refunded: "Dikembalikan",
+  };
   return (
     <Badge className={variants[status] ?? ""} variant="outline">
-      {status}
+      {labels[status] ?? status}
     </Badge>
   );
 }
 
 function BillingDocumentsPage() {
+  return (
+    <IdrEstimateProvider>
+      <BillingDocumentsContent />
+    </IdrEstimateProvider>
+  );
+}
+
+function BillingDocumentsContent() {
   const tz = useTenantTimezone();
   const { active: org } = useActiveOrganization();
   const qc = useQueryClient();
@@ -204,14 +220,17 @@ function BillingDocumentsPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <AppTopbar title="Billing Documents" subtitle="Invoices, credit notes, receipts & refunds" />
+      <AppTopbar
+        title="Dokumen penagihan"
+        subtitle="Faktur, nota kredit, tanda terima, dan pengembalian dana"
+      />
       <div className="flex-1 overflow-auto p-6 space-y-6 max-w-7xl w-full mx-auto">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-md">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search number, customer, email"
+                placeholder="Cari nomor, pelanggan, atau email"
                 className="pl-9"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -220,10 +239,10 @@ function BillingDocumentsPage() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setOpenTpl(true)}>
-              <Palette className="h-4 w-4" /> Templates
+              <Palette className="h-4 w-4" /> Templat
             </Button>
             <Button onClick={() => setOpenNew(true)}>
-              <Plus className="h-4 w-4" /> New document
+              <Plus className="h-4 w-4" /> Dokumen baru
             </Button>
           </div>
         </div>
@@ -250,15 +269,15 @@ function BillingDocumentsPage() {
                 ) : (documents.data ?? []).length === 0 ? (
                   <div className="py-16 text-center text-muted-foreground">
                     <FileText className="h-8 w-8 mx-auto mb-3 opacity-50" />
-                    <p className="text-sm">No {DOC_LABELS[t].toLowerCase()} yet.</p>
+                    <p className="text-sm">Belum ada {DOC_LABELS[t].toLowerCase()}.</p>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Number</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Issued</TableHead>
+                        <TableHead>Nomor</TableHead>
+                        <TableHead>Pelanggan</TableHead>
+                        <TableHead>Tanggal terbit</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Total</TableHead>
                         <TableHead className="w-[100px]"></TableHead>
@@ -290,7 +309,7 @@ function BillingDocumentsPage() {
                           </TableCell>
                           <TableCell>{statusBadge(d.status)}</TableCell>
                           <TableCell className="text-right font-medium">
-                            {money(d.total_cents, d.currency, d.locale)}
+                            <IdrEstimate cents={d.total_cents} currency={d.currency} />
                           </TableCell>
                           <TableCell></TableCell>
                         </TableRow>
@@ -374,7 +393,7 @@ function NewDocumentDialog({
   useEffect(() => {
     setCurrency(tenantCurrency);
   }, [tenantCurrency]);
-  const [locale, setLocale] = useState("en-US");
+  const [locale, setLocale] = useState("id-ID");
   const [notes, setNotes] = useState("");
   const [dueAt, setDueAt] = useState("");
   const [discount, setDiscount] = useState(0);
@@ -430,59 +449,60 @@ function NewDocumentDialog({
       return doc;
     },
     onSuccess: () => {
-      toast.success("Document created");
+      toast.success("Dokumen dibuat");
       onCreated();
     },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+    onError: (e: any) => toast.error(e?.message ?? "Gagal membuat dokumen"),
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>New billing document</DialogTitle>
+          <DialogTitle>Dokumen penagihan baru</DialogTitle>
           <DialogDescription>
-            Create an invoice, credit note, receipt, or refund receipt with tax and localization.
+            Buat faktur, nota kredit, tanda terima, atau tanda terima pengembalian dana beserta
+            pajak dan pengaturan lokal.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Document type</Label>
+            <Label>Jenis dokumen</Label>
             <Select value={type} onValueChange={(v) => setType(v as DocType)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="invoice">Invoice</SelectItem>
-                <SelectItem value="credit_note">Credit note</SelectItem>
-                <SelectItem value="receipt">Receipt</SelectItem>
-                <SelectItem value="refund_receipt">Refund receipt</SelectItem>
+                <SelectItem value="invoice">Faktur</SelectItem>
+                <SelectItem value="credit_note">Nota kredit</SelectItem>
+                <SelectItem value="receipt">Tanda terima</SelectItem>
+                <SelectItem value="refund_receipt">Tanda terima pengembalian dana</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Template</Label>
+            <Label>Templat</Label>
             <Select value={templateId} onValueChange={setTemplateId}>
               <SelectTrigger>
-                <SelectValue placeholder="No template (auto number)" />
+                <SelectValue placeholder="Tanpa templat (nomor otomatis)" />
               </SelectTrigger>
               <SelectContent>
                 {templates.map((t) => (
                   <SelectItem key={t.id} value={t.id}>
                     {t.name}
-                    {t.is_default ? " • default" : ""}
+                    {t.is_default ? " • utama" : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Customer name</Label>
+            <Label>Nama pelanggan</Label>
             <Input value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Customer email</Label>
+            <Label>Email pelanggan</Label>
             <Input
               type="email"
               value={customerEmail}
@@ -490,15 +510,21 @@ function NewDocumentDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label>Customer Tax ID (VAT/GST)</Label>
+            <Label>Nomor pajak pelanggan (PPN/GST)</Label>
             <Input value={customerTaxId} onChange={(e) => setCustomerTaxId(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Due date</Label>
-            <DatePicker value={fromDateString(dueAt)} onChange={(d) => setDueAt(toDateString(d))} />
+            <Label>Tanggal jatuh tempo</Label>
+            <DatePicker
+              value={fromDateString(dueAt)}
+              onChange={(d) => setDueAt(toDateString(d))}
+              placeholder="Pilih tanggal"
+              clearLabel="Hapus tanggal"
+              locale={id}
+            />
           </div>
           <div className="space-y-2">
-            <Label>Currency</Label>
+            <Label>Mata uang</Label>
             <Select value={currency} onValueChange={setCurrency}>
               <SelectTrigger>
                 <SelectValue />
@@ -513,7 +539,7 @@ function NewDocumentDialog({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Locale</Label>
+            <Label>Bahasa dan wilayah</Label>
             <Select value={locale} onValueChange={setLocale}>
               <SelectTrigger>
                 <SelectValue />
@@ -531,7 +557,7 @@ function NewDocumentDialog({
 
         <div className="space-y-2 mt-2">
           <div className="flex items-center justify-between">
-            <Label>Line items</Label>
+            <Label>Rincian item</Label>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Checkbox
                 id="tax-exempt"
@@ -539,7 +565,7 @@ function NewDocumentDialog({
                 onCheckedChange={(v) => setTaxExempt(v === true)}
               />
               <Label htmlFor="tax-exempt" className="font-normal text-xs text-muted-foreground">
-                Tax exempt
+                Bebas pajak
               </Label>
             </div>
           </div>
@@ -548,7 +574,7 @@ function NewDocumentDialog({
               <div key={idx} className="grid grid-cols-12 gap-2 p-2 items-center">
                 <Input
                   className="col-span-5"
-                  placeholder="Description"
+                  placeholder="Deskripsi"
                   value={it.description}
                   onChange={(e) =>
                     setItems((s) =>
@@ -573,7 +599,7 @@ function NewDocumentDialog({
                   type="number"
                   min={0}
                   step="0.01"
-                  placeholder="Unit price"
+                  placeholder="Harga satuan"
                   value={(it.unit_amount_cents / 100).toString()}
                   onChange={(e) =>
                     setItems((s) =>
@@ -596,10 +622,10 @@ function NewDocumentDialog({
                   }
                 >
                   <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="No tax" />
+                    <SelectValue placeholder="Tanpa pajak" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No tax</SelectItem>
+                    <SelectItem value="none">Tanpa pajak</SelectItem>
                     {taxRates.map((r: any) => (
                       <SelectItem key={r.id} value={r.id}>
                         {r.name} ({Number(r.rate_percent)}%)
@@ -628,13 +654,13 @@ function NewDocumentDialog({
               ])
             }
           >
-            <Plus className="h-4 w-4 " /> Add line
+            <Plus className="h-4 w-4 " /> Tambah item
           </Button>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mt-2">
           <div className="space-y-2">
-            <Label>Discount</Label>
+            <Label>Diskon</Label>
             <Input
               type="number"
               min={0}
@@ -644,7 +670,7 @@ function NewDocumentDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label>Notes</Label>
+            <Label>Catatan</Label>
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </div>
         </div>
@@ -652,38 +678,46 @@ function NewDocumentDialog({
         <div className="border-t pt-3 space-y-1 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Subtotal</span>
-            <span>{money(totals.sub, currency, locale)}</span>
+            <span>
+              <IdrEstimate cents={totals.sub} currency={currency} />
+            </span>
           </div>
           {discount > 0 && (
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Discount</span>
-              <span>-{money(discount, currency, locale)}</span>
+              <span className="text-muted-foreground">Diskon</span>
+              <span>
+                -<IdrEstimate cents={discount} currency={currency} />
+              </span>
             </div>
           )}
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Tax</span>
-            <span>{money(totals.tax, currency, locale)}</span>
+            <span className="text-muted-foreground">Pajak</span>
+            <span>
+              <IdrEstimate cents={totals.tax} currency={currency} />
+            </span>
           </div>
           <div className="flex justify-between font-semibold text-base pt-1">
             <span>Total</span>
-            <span>{money(totals.total, currency, locale)}</span>
+            <span>
+              <IdrEstimate cents={totals.total} currency={currency} />
+            </span>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            Batal
           </Button>
           <Button
             variant="outline"
             disabled={create.isPending}
             onClick={() => create.mutate(false)}
           >
-            Save as draft
+            Simpan sebagai draf
           </Button>
           <Button disabled={create.isPending} onClick={() => create.mutate(true)}>
             {create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            Create & issue
+            Buat & terbitkan
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -711,7 +745,7 @@ function TemplatesDialog({
   const [editing, setEditing] = useState<any>(
     templates[0] ?? {
       organization_id: organizationId,
-      name: "Default",
+      name: "Utama",
       is_default: true,
       document_type: "invoice",
       primary_color: "#0066FF",
@@ -719,7 +753,7 @@ function TemplatesDialog({
       number_prefix: "INV-",
       number_padding: 5,
       currency: tenantCurrency,
-      locale: "en-US",
+      locale: "id-ID",
     },
   );
   const upsertFn = useServerFn(upsertDocumentTemplate);
@@ -727,19 +761,19 @@ function TemplatesDialog({
   const save = useMutation({
     mutationFn: () => upsertFn({ data: { ...editing, organization_id: organizationId } }),
     onSuccess: () => {
-      toast.success("Template saved");
+      toast.success("Templat disimpan");
       onChanged();
     },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+    onError: (e: any) => toast.error(e?.message ?? "Gagal menyimpan templat"),
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Document templates</DialogTitle>
+          <DialogTitle>Templat dokumen</DialogTitle>
           <DialogDescription>
-            Brand your invoices and receipts. Set colors, logo, addresses, and numbering.
+            Sesuaikan tampilan faktur dan tanda terima. Atur warna, logo, alamat, dan penomoran.
           </DialogDescription>
         </DialogHeader>
 
@@ -752,7 +786,7 @@ function TemplatesDialog({
                 className={`w-full text-left px-2 py-1.5 rounded text-sm ${editing?.id === t.id ? "bg-muted" : "hover:bg-muted/50"}`}
               >
                 <div className="font-medium truncate">{t.name}</div>
-                {t.is_default && <div className="text-[11px] text-muted-foreground">Default</div>}
+                {t.is_default && <div className="text-[11px] text-muted-foreground">Utama</div>}
               </button>
             ))}
             <Button
@@ -762,7 +796,7 @@ function TemplatesDialog({
               onClick={() =>
                 setEditing({
                   organization_id: organizationId,
-                  name: "New template",
+                  name: "Templat baru",
                   is_default: false,
                   document_type: "invoice",
                   primary_color: "#0066FF",
@@ -770,66 +804,66 @@ function TemplatesDialog({
                   number_prefix: "INV-",
                   number_padding: 5,
                   currency: tenantCurrency,
-                  locale: "en-US",
+                  locale: "id-ID",
                 })
               }
             >
-              <Plus className="h-4 w-4" /> New
+              <Plus className="h-4 w-4" /> Baru
             </Button>
           </div>
 
           <div className="col-span-3 grid grid-cols-2 gap-3">
             <div className="space-y-2 col-span-2">
-              <Label>Template name</Label>
+              <Label>Nama templat</Label>
               <Input
                 value={editing.name ?? ""}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Company name</Label>
+              <Label>Nama perusahaan</Label>
               <Input
                 value={editing.company_name ?? ""}
                 onChange={(e) => setEditing({ ...editing, company_name: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Company email</Label>
+              <Label>Email perusahaan</Label>
               <Input
                 value={editing.company_email ?? ""}
                 onChange={(e) => setEditing({ ...editing, company_email: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Company phone</Label>
+              <Label>Telepon perusahaan</Label>
               <Input
                 value={editing.company_phone ?? ""}
                 onChange={(e) => setEditing({ ...editing, company_phone: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Website</Label>
+              <Label>Situs web</Label>
               <Input
                 value={editing.company_website ?? ""}
                 onChange={(e) => setEditing({ ...editing, company_website: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Tax ID</Label>
+              <Label>Nomor pajak</Label>
               <Input
                 value={editing.company_tax_id ?? ""}
                 onChange={(e) => setEditing({ ...editing, company_tax_id: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Logo URL</Label>
+              <Label>URL logo</Label>
               <Input
                 value={editing.company_logo_url ?? ""}
                 onChange={(e) => setEditing({ ...editing, company_logo_url: e.target.value })}
               />
             </div>
             <div className="space-y-2 col-span-2">
-              <Label>Address (JSON)</Label>
+              <Label>Alamat (JSON)</Label>
               <Textarea
                 rows={3}
                 value={JSON.stringify(editing.company_address ?? {}, null, 2)}
@@ -843,7 +877,7 @@ function TemplatesDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>Primary color</Label>
+              <Label>Warna utama</Label>
               <Input
                 type="color"
                 value={editing.primary_color ?? "#0066FF"}
@@ -851,7 +885,7 @@ function TemplatesDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>Accent color</Label>
+              <Label>Warna aksen</Label>
               <Input
                 type="color"
                 value={editing.accent_color ?? "#0A0A0A"}
@@ -859,14 +893,14 @@ function TemplatesDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>Number prefix</Label>
+              <Label>Awalan nomor</Label>
               <Input
                 value={editing.number_prefix ?? "INV-"}
                 onChange={(e) => setEditing({ ...editing, number_prefix: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Number padding</Label>
+              <Label>Panjang nomor</Label>
               <Input
                 type="number"
                 value={editing.number_padding ?? 5}
@@ -874,14 +908,14 @@ function TemplatesDialog({
               />
             </div>
             <div className="space-y-2 col-span-2">
-              <Label>Footer note</Label>
+              <Label>Catatan kaki</Label>
               <Input
                 value={editing.footer_note ?? ""}
                 onChange={(e) => setEditing({ ...editing, footer_note: e.target.value })}
               />
             </div>
             <div className="space-y-2 col-span-2">
-              <Label>Terms</Label>
+              <Label>Syarat dan ketentuan</Label>
               <Textarea
                 rows={3}
                 value={editing.terms ?? ""}
@@ -895,7 +929,7 @@ function TemplatesDialog({
                 onCheckedChange={(v) => setEditing({ ...editing, is_default: v === true })}
               />
               <Label htmlFor="is-default-template" className="font-normal">
-                Set as default template
+                Jadikan templat utama
               </Label>
             </div>
           </div>
@@ -903,11 +937,11 @@ function TemplatesDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Close
+            Tutup
           </Button>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
             {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save template
+            Simpan templat
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -944,7 +978,7 @@ function DocumentDetail({
   const issue = useMutation({
     mutationFn: () => issueFn({ data: { id } }),
     onSuccess: () => {
-      toast.success("Issued");
+      toast.success("Dokumen diterbitkan");
       q.refetch();
       onChanged();
     },
@@ -952,7 +986,7 @@ function DocumentDetail({
   const voidM = useMutation({
     mutationFn: () => voidFn({ data: { id, reason: "voided from UI" } }),
     onSuccess: () => {
-      toast.success("Voided");
+      toast.success("Dokumen dibatalkan");
       q.refetch();
       onChanged();
     },
@@ -960,28 +994,28 @@ function DocumentDetail({
   const email = useMutation({
     mutationFn: () => emailFn({ data: { id, to_email: emailTo } }),
     onSuccess: () => {
-      toast.success("Email logged");
+      toast.success("Email dicatat");
       setOpenEmail(false);
       q.refetch();
       onChanged();
     },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+    onError: (e: any) => toast.error(e?.message ?? "Gagal mengirim email"),
   });
   const del = useMutation({
     mutationFn: () => delFn({ data: { id } }),
     onSuccess: () => {
-      toast.success("Deleted");
+      toast.success("Dokumen dihapus");
       onClose();
       onChanged();
     },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+    onError: (e: any) => toast.error(e?.message ?? "Gagal menghapus dokumen"),
   });
 
   return (
     <Sheet open onOpenChange={(v) => !v && onClose()}>
       <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{doc ? `${doc.number}` : "Loading"}</SheetTitle>
+          <SheetTitle>{doc ? `${doc.number}` : "Memuat..."}</SheetTitle>
         </SheetHeader>
         {doc && (
           <div className="space-y-4 mt-4">
@@ -991,14 +1025,14 @@ function DocumentDetail({
                 variant="outline"
                 onClick={() => downloadDocumentPdf(doc, template ?? null)}
               >
-                <Download className="h-4 w-4" /> Download PDF
+                <Download className="h-4 w-4" /> Unduh PDF
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => printDocumentPdf(doc, template ?? null)}
               >
-                <Printer className="h-4 w-4" /> Print
+                <Printer className="h-4 w-4" /> Cetak
               </Button>
               <Button
                 size="sm"
@@ -1012,7 +1046,7 @@ function DocumentDetail({
               </Button>
               {doc.status === "draft" && (
                 <Button size="sm" onClick={() => issue.mutate()} disabled={issue.isPending}>
-                  <CheckCircle2 className="h-4 w-4" /> Issue
+                  <CheckCircle2 className="h-4 w-4" /> Terbitkan
                 </Button>
               )}
               {["issued", "sent"].includes(doc.status) && (
@@ -1022,7 +1056,7 @@ function DocumentDetail({
                   onClick={() => voidM.mutate()}
                   disabled={voidM.isPending}
                 >
-                  <XCircle className="h-4 w-4" /> Void
+                  <XCircle className="h-4 w-4" /> Batalkan
                 </Button>
               )}
               {doc.status === "draft" && (
@@ -1032,7 +1066,7 @@ function DocumentDetail({
                   onClick={() => del.mutate()}
                   disabled={del.isPending}
                 >
-                  <Trash2 className="h-4 w-4" /> Delete
+                  <Trash2 className="h-4 w-4" /> Hapus
                 </Button>
               )}
             </div>
@@ -1049,14 +1083,14 @@ function DocumentDetail({
               </div>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-muted-foreground text-xs">Customer</div>
+                  <div className="text-muted-foreground text-xs">Pelanggan</div>
                   <div>{doc.customer_name ?? "—"}</div>
                   <div className="text-muted-foreground">{doc.customer_email}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground text-xs">Total</div>
                   <div className="text-xl font-semibold">
-                    {money(doc.total_cents, doc.currency, doc.locale)}
+                    <IdrEstimate cents={doc.total_cents} currency={doc.currency} />
                   </div>
                 </div>
               </div>
@@ -1066,10 +1100,10 @@ function DocumentDetail({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Description</TableHead>
-                    <TableHead className="text-right">Qty</TableHead>
-                    <TableHead className="text-right">Unit</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>Deskripsi</TableHead>
+                    <TableHead className="text-right">Jumlah</TableHead>
+                    <TableHead className="text-right">Harga satuan</TableHead>
+                    <TableHead className="text-right">Nilai</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1078,14 +1112,13 @@ function DocumentDetail({
                       <TableCell>{it.description}</TableCell>
                       <TableCell className="text-right">{it.quantity}</TableCell>
                       <TableCell className="text-right">
-                        {money(it.unit_amount_cents, doc.currency, doc.locale)}
+                        <IdrEstimate cents={it.unit_amount_cents} currency={doc.currency} />
                       </TableCell>
                       <TableCell className="text-right">
-                        {money(
-                          Math.round(it.quantity * it.unit_amount_cents),
-                          doc.currency,
-                          doc.locale,
-                        )}
+                        <IdrEstimate
+                          cents={Math.round(it.quantity * it.unit_amount_cents)}
+                          currency={doc.currency}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1096,12 +1129,16 @@ function DocumentDetail({
             <Card className="p-4 space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>{money(doc.subtotal_cents, doc.currency, doc.locale)}</span>
+                <span>
+                  <IdrEstimate cents={doc.subtotal_cents} currency={doc.currency} />
+                </span>
               </div>
               {doc.discount_cents !== 0 && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Discount</span>
-                  <span>{money(doc.discount_cents, doc.currency, doc.locale)}</span>
+                  <span className="text-muted-foreground">Diskon</span>
+                  <span>
+                    <IdrEstimate cents={doc.discount_cents} currency={doc.currency} />
+                  </span>
                 </div>
               )}
               {(doc.tax_breakdown ?? []).map((t, i) => (
@@ -1109,20 +1146,24 @@ function DocumentDetail({
                   <span className="text-muted-foreground">
                     {t.name} ({t.rate_percent}%)
                   </span>
-                  <span>{money(t.tax_cents, doc.currency, doc.locale)}</span>
+                  <span>
+                    <IdrEstimate cents={t.tax_cents} currency={doc.currency} />
+                  </span>
                 </div>
               ))}
               <div className="flex justify-between font-semibold text-base pt-1 border-t">
                 <span>Total</span>
-                <span>{money(doc.total_cents, doc.currency, doc.locale)}</span>
+                <span>
+                  <IdrEstimate cents={doc.total_cents} currency={doc.currency} />
+                </span>
               </div>
             </Card>
 
             <div>
-              <h4 className="text-sm font-semibold mb-2">Activity</h4>
+              <h4 className="text-sm font-semibold mb-2">Aktivitas</h4>
               <ScrollArea className="h-40 border rounded-control p-2">
                 {(history as any[]).length === 0 && (
-                  <div className="text-xs text-muted-foreground">No activity yet.</div>
+                  <div className="text-xs text-muted-foreground">Belum ada aktivitas.</div>
                 )}
                 {(history as any[]).map((h) => (
                   <div key={h.id} className="text-xs py-1 border-b last:border-b-0">
@@ -1141,21 +1182,21 @@ function DocumentDetail({
         <Dialog open={openEmail} onOpenChange={setOpenEmail}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Email document</DialogTitle>
+              <DialogTitle>Kirim dokumen melalui email</DialogTitle>
             </DialogHeader>
             <div className="space-y-2">
-              <Label>Recipient email</Label>
+              <Label>Email penerima</Label>
               <Input type="email" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} />
               <p className="text-xs text-muted-foreground">
-                The document will be marked as sent and logged in activity.
+                Dokumen akan ditandai sebagai terkirim dan dicatat dalam aktivitas.
               </p>
             </div>
             <DialogFooter>
               <Button variant="ghost" onClick={() => setOpenEmail(false)}>
-                Cancel
+                Batal
               </Button>
               <Button onClick={() => email.mutate()} disabled={!emailTo || email.isPending}>
-                Send
+                Kirim
               </Button>
             </DialogFooter>
           </DialogContent>

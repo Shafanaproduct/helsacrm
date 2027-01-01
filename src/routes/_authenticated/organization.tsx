@@ -46,6 +46,7 @@ import {
 } from "@/lib/i18n/locale-data";
 import { useRef } from "react";
 import { Upload, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   validateBrandingFile,
   uploadBrandingAsset,
@@ -55,42 +56,42 @@ import {
 } from "@/lib/branding/upload";
 
 const INDUSTRY_OPTIONS: AutocompleteOption[] = [
-  { value: "Technology/Software", label: "Technology/Software" },
-  { value: "Retail & E-commerce", label: "Retail & E-commerce" },
-  { value: "Healthcare", label: "Healthcare" },
-  { value: "Finance & Banking", label: "Finance & Banking" },
-  { value: "Insurance", label: "Insurance" },
-  { value: "Real Estate", label: "Real Estate" },
-  { value: "Education", label: "Education" },
-  { value: "Hospitality & Travel", label: "Hospitality & Travel" },
-  { value: "Food & Beverage", label: "Food & Beverage" },
-  { value: "Manufacturing", label: "Manufacturing" },
-  { value: "Professional Services", label: "Professional Services" },
-  { value: "Marketing & Advertising", label: "Marketing & Advertising" },
-  { value: "Non-profit", label: "Non-profit" },
-  { value: "Construction", label: "Construction" },
-  { value: "Transportation & Logistics", label: "Transportation & Logistics" },
-  { value: "Media & Entertainment", label: "Media & Entertainment" },
-  { value: "Legal", label: "Legal" },
-  { value: "Agriculture", label: "Agriculture" },
-  { value: "Energy & Utilities", label: "Energy & Utilities" },
-  { value: "Telecommunications", label: "Telecommunications" },
-  { value: "Automotive", label: "Automotive" },
-  { value: "Beauty & Wellness", label: "Beauty & Wellness" },
-  { value: "Fitness & Sports", label: "Fitness & Sports" },
-  { value: "Consumer Goods", label: "Consumer Goods" },
-  { value: "Fashion & Apparel", label: "Fashion & Apparel" },
-  { value: "Pharmaceuticals", label: "Pharmaceuticals" },
-  { value: "Government & Public Sector", label: "Government & Public Sector" },
-  { value: "Human Resources & Staffing", label: "Human Resources & Staffing" },
-  { value: "Consulting", label: "Consulting" },
-  { value: "Events & Entertainment Services", label: "Events & Entertainment Services" },
-  { value: "Arts & Crafts", label: "Arts & Crafts" },
-  { value: "Pet Care & Veterinary", label: "Pet Care & Veterinary" },
-  { value: "Logistics & Supply Chain", label: "Logistics & Supply Chain" },
-  { value: "Aerospace & Defense", label: "Aerospace & Defense" },
-  { value: "Mining & Metals", label: "Mining & Metals" },
-  { value: "Other", label: "Other" },
+  { value: "Technology/Software", label: "Teknologi/Perangkat Lunak" },
+  { value: "Retail & E-commerce", label: "Ritel & E-commerce" },
+  { value: "Healthcare", label: "Kesehatan" },
+  { value: "Finance & Banking", label: "Keuangan & Perbankan" },
+  { value: "Insurance", label: "Asuransi" },
+  { value: "Real Estate", label: "Properti" },
+  { value: "Education", label: "Pendidikan" },
+  { value: "Hospitality & Travel", label: "Perhotelan & Wisata" },
+  { value: "Food & Beverage", label: "Makanan & Minuman" },
+  { value: "Manufacturing", label: "Manufaktur" },
+  { value: "Professional Services", label: "Jasa Profesional" },
+  { value: "Marketing & Advertising", label: "Pemasaran & Periklanan" },
+  { value: "Non-profit", label: "Nirlaba" },
+  { value: "Construction", label: "Konstruksi" },
+  { value: "Transportation & Logistics", label: "Transportasi & Logistik" },
+  { value: "Media & Entertainment", label: "Media & Hiburan" },
+  { value: "Legal", label: "Hukum" },
+  { value: "Agriculture", label: "Pertanian" },
+  { value: "Energy & Utilities", label: "Energi & Utilitas" },
+  { value: "Telecommunications", label: "Telekomunikasi" },
+  { value: "Automotive", label: "Otomotif" },
+  { value: "Beauty & Wellness", label: "Kecantikan & Kebugaran" },
+  { value: "Fitness & Sports", label: "Kebugaran & Olahraga" },
+  { value: "Consumer Goods", label: "Barang Konsumen" },
+  { value: "Fashion & Apparel", label: "Mode & Pakaian" },
+  { value: "Pharmaceuticals", label: "Farmasi" },
+  { value: "Government & Public Sector", label: "Pemerintahan & Sektor Publik" },
+  { value: "Human Resources & Staffing", label: "Sumber Daya Manusia & Kepegawaian" },
+  { value: "Consulting", label: "Konsultasi" },
+  { value: "Events & Entertainment Services", label: "Acara & Jasa Hiburan" },
+  { value: "Arts & Crafts", label: "Seni & Kerajinan" },
+  { value: "Pet Care & Veterinary", label: "Perawatan Hewan & Kedokteran Hewan" },
+  { value: "Logistics & Supply Chain", label: "Logistik & Rantai Pasok" },
+  { value: "Aerospace & Defense", label: "Dirgantara & Pertahanan" },
+  { value: "Mining & Metals", label: "Pertambangan & Logam" },
+  { value: "Other", label: "Lainnya" },
 ];
 
 export const Route = createFileRoute("/_authenticated/organization")({
@@ -100,27 +101,28 @@ export const Route = createFileRoute("/_authenticated/organization")({
 
 type SectionId = "profile" | "contact" | "locale" | "hours" | "brand" | "activity" | "danger";
 
-const SECTIONS: { id: SectionId; label: string; icon: typeof Building2 }[] = [
-  { id: "profile", label: "Profile", icon: Building2 },
-  { id: "contact", label: "Contact", icon: MapPin },
-  { id: "locale", label: "Locale", icon: Globe },
-  { id: "hours", label: "Business hours", icon: Clock },
-  { id: "brand", label: "Brand", icon: Palette },
-  { id: "activity", label: "Activity log", icon: ScrollText },
-  { id: "danger", label: "Danger zone", icon: ShieldAlert },
+const SECTIONS: { id: SectionId; icon: typeof Building2 }[] = [
+  { id: "profile", icon: Building2 },
+  { id: "contact", icon: MapPin },
+  { id: "locale", icon: Globe },
+  { id: "hours", icon: Clock },
+  { id: "brand", icon: Palette },
+  { id: "activity", icon: ScrollText },
+  { id: "danger", icon: ShieldAlert },
 ];
 
 const DAYS = [
-  { id: 1, short: "Mon" },
-  { id: 2, short: "Tue" },
-  { id: 3, short: "Wed" },
-  { id: 4, short: "Thu" },
-  { id: 5, short: "Fri" },
-  { id: 6, short: "Sat" },
-  { id: 0, short: "Sun" },
+  { id: 1, short: "Sen" },
+  { id: 2, short: "Sel" },
+  { id: 3, short: "Rab" },
+  { id: 4, short: "Kam" },
+  { id: 5, short: "Jum" },
+  { id: 6, short: "Sab" },
+  { id: 0, short: "Min" },
 ];
 
 function OrganizationPage() {
+  const { t } = useTranslation();
   const [active, setActive] = useState<SectionId>("profile");
   const {
     active: org,
@@ -134,12 +136,27 @@ function OrganizationPage() {
 
   const { data: role } = useOrgRole(org?.id);
   const canEdit = role === "owner" || role === "admin";
+  const roleLabel =
+    role === "owner"
+      ? t("organizationPage.roles.owner")
+      : role === "admin"
+        ? t("organizationPage.roles.admin")
+        : t("organizationPage.roles.member");
+  const sectionLabels: Record<SectionId, string> = {
+    profile: t("organizationPage.sections.profile"),
+    contact: t("organizationPage.sections.contact"),
+    locale: t("organizationPage.sections.locale"),
+    hours: t("organizationPage.sections.hours"),
+    brand: t("organizationPage.sections.brand"),
+    activity: t("organizationPage.sections.activity"),
+    danger: t("organizationPage.sections.danger"),
+  };
 
   return (
     <>
       <AppTopbar
-        title="Organization"
-        subtitle={org ? `${org.name} · ${role ?? "member"}` : "Loading"}
+        title={t("organizationPage.title")}
+        subtitle={org ? `${org.name} · ${roleLabel}` : t("organizationPage.loading")}
       />
       <main className="p-6 max-w-7xl w-full mx-auto flex flex-col md:flex-row gap-6">
         <nav className="md:w-56 space-y-1 shrink-0">
@@ -153,7 +170,7 @@ function OrganizationPage() {
                   : "hover:bg-muted text-foreground/80"
               }`}
             >
-              <s.icon className="w-4 h-4" /> {s.label}
+              <s.icon className="w-4 h-4" /> {sectionLabels[s.id]}
             </button>
           ))}
         </nav>
@@ -161,43 +178,45 @@ function OrganizationPage() {
         <div className="flex-1 rounded-control border border-border bg-surface shadow-sm p-6 min-h-[400px]">
           {isLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin" /> Loading organization
+              <Loader2 className="w-4 h-4 animate-spin" />{" "}
+              {t("organizationPage.loadingOrganization")}
             </div>
           ) : isError ? (
             <div className="space-y-3" role="alert">
               <p className="text-sm font-medium text-destructive">
-                Could not load your organization.
+                {t("organizationPage.couldNotLoad")}
               </p>
               <p className="text-xs text-muted-foreground break-words">
-                {(error as Error | null)?.message ?? "Unknown error"}
+                {(error as Error | null)?.message ?? t("organizationPage.unknownError")}
               </p>
               <button
                 onClick={() => void refetch()}
                 className="rounded-control border border-border px-3 py-1.5 text-sm hover:bg-muted"
               >
-                Retry
+                {t("organizationPage.retry")}
               </button>
             </div>
           ) : isMissingContext ? (
             <div className="space-y-3" role="alert">
               <p className="text-sm font-medium text-destructive">
-                Organization context is missing.
+                {t("organizationPage.missingContext")}
               </p>
               <p className="text-sm text-muted-foreground">
                 {activeId
-                  ? "The selected organization is no longer available to your account. Pick another one from the organization switcher."
-                  : "Your account is not a member of any organization. Ask an owner to invite you, or create one from the organization switcher."}
+                  ? t("organizationPage.unavailableOrganization")
+                  : t("organizationPage.noOrganizationMembership")}
               </p>
               <button
                 onClick={() => void refetch()}
                 className="rounded-control border border-border px-3 py-1.5 text-sm hover:bg-muted"
               >
-                Retry
+                {t("organizationPage.retry")}
               </button>
             </div>
           ) : !org ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin" /> Loading organization
+              <Loader2 className="w-4 h-4 animate-spin" />{" "}
+              {t("organizationPage.loadingOrganization")}
             </div>
           ) : (
             <>
@@ -219,6 +238,7 @@ function OrganizationPage() {
 /* ------------------------------ Sections ------------------------------ */
 
 function ProfileSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     name: org.name,
     industry: org.industry ?? "",
@@ -245,18 +265,18 @@ function ProfileSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
         industry: form.industry.trim() || null,
         logo_url: form.logo_url.trim() || null,
       });
-      toast.success("Organization updated");
+      toast.success(t("organizationPage.organizationUpdated"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
+      toast.error(e instanceof Error ? e.message : t("organizationPage.updateFailed"));
     }
   }
 
   return (
     <div className="space-y-5 max-w-xl">
-      <h2 className="font-bold text-xl">Organization profile</h2>
+      <h2 className="font-bold text-xl">{t("organizationPage.profileTitle")}</h2>
 
       <LogoUpload
-        label="Logo"
+        label={t("organizationPage.logo")}
         logoUrl={form.logo_url}
         fallback={form.name.slice(0, 1).toUpperCase()}
         scope={{ kind: "org", orgId: org.id }}
@@ -266,25 +286,27 @@ function ProfileSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
       />
 
       <Field
-        label="Business name"
+        label={t("organizationPage.businessName")}
         value={form.name}
         onChange={(v) => setForm({ ...form, name: v })}
         disabled={!canEdit}
       />
       <div>
-        <label className="text-xs font-medium text-muted-foreground">Industry</label>
+        <label className="text-xs font-medium text-muted-foreground">
+          {t("organizationPage.industry")}
+        </label>
         <div className="mt-1">
           <Autocomplete
             options={industryOptions}
             value={form.industry || null}
             onValueChange={(v) => setForm({ ...form, industry: v ?? "" })}
             disabled={!canEdit}
-            placeholder="Select an industry"
-            searchPlaceholder="Search industries"
+            placeholder={t("organizationPage.selectIndustry")}
+            searchPlaceholder={t("organizationPage.searchIndustries")}
           />
         </div>
       </div>
-      <Field label="Slug" value={org.slug} disabled readOnly />
+      <Field label={t("organizationPage.slug")} value={org.slug} disabled readOnly />
 
       {canEdit && (
         <button
@@ -292,7 +314,7 @@ function ProfileSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
           disabled={mut.isPending}
           className="px-4 h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
         >
-          {mut.isPending ? "Saving" : "Save changes"}
+          {mut.isPending ? t("organizationPage.saving") : t("organizationPage.saveChanges")}
         </button>
       )}
     </div>
@@ -300,6 +322,7 @@ function ProfileSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
 }
 
 function ContactSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     contact_email: org.contact_email ?? "",
     billing_email: org.billing_email ?? "",
@@ -318,39 +341,39 @@ function ContactSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
         website: form.website.trim() || null,
         address: form.address.trim() || null,
       });
-      toast.success("Contact information updated");
+      toast.success(t("organizationPage.contactUpdated"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
+      toast.error(e instanceof Error ? e.message : t("organizationPage.updateFailed"));
     }
   }
 
   return (
     <div className="space-y-5 max-w-xl">
-      <h2 className="font-bold text-xl">Contact information</h2>
+      <h2 className="font-bold text-xl">{t("organizationPage.contactTitle")}</h2>
       <div className="grid gap-4 md:grid-cols-2">
         <Field
-          label="Contact email"
+          label={t("organizationPage.contactEmail")}
           value={form.contact_email}
           onChange={(v) => setForm({ ...form, contact_email: v })}
           disabled={!canEdit}
           placeholder="hello@company.com"
         />
         <Field
-          label="Billing email"
+          label={t("organizationPage.billingEmail")}
           value={form.billing_email}
           onChange={(v) => setForm({ ...form, billing_email: v })}
           disabled={!canEdit}
           placeholder="billing@company.com"
         />
         <Field
-          label="Phone"
+          label={t("organizationPage.phone")}
           value={form.phone}
           onChange={(v) => setForm({ ...form, phone: v })}
           disabled={!canEdit}
           placeholder="+1 555 010 0000"
         />
         <Field
-          label="Website"
+          label={t("organizationPage.website")}
           value={form.website}
           onChange={(v) => setForm({ ...form, website: v })}
           disabled={!canEdit}
@@ -358,7 +381,7 @@ function ContactSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
         />
       </div>
       <TextArea
-        label="Address"
+        label={t("organizationPage.address")}
         value={form.address}
         onChange={(v) => setForm({ ...form, address: v })}
         disabled={!canEdit}
@@ -370,7 +393,7 @@ function ContactSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
           disabled={mut.isPending}
           className="px-4 h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
         >
-          {mut.isPending ? "Saving" : "Save changes"}
+          {mut.isPending ? t("organizationPage.saving") : t("organizationPage.saveChanges")}
         </button>
       )}
     </div>
@@ -378,6 +401,7 @@ function ContactSection({ org, canEdit }: { org: OrganizationRow; canEdit: boole
 }
 
 function LocaleSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     timezone: org.timezone,
     currency: org.currency,
@@ -422,53 +446,59 @@ function LocaleSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolea
   async function save() {
     try {
       await mut.mutateAsync(form);
-      toast.success("Locale updated");
+      toast.success(t("organizationPage.localeUpdated"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
+      toast.error(e instanceof Error ? e.message : t("organizationPage.updateFailed"));
     }
   }
 
   return (
     <div className="space-y-5 max-w-xl">
-      <h2 className="font-bold text-xl">Locale</h2>
+      <h2 className="font-bold text-xl">{t("organizationPage.localeTitle")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Timezone</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            {t("organizationPage.timezone")}
+          </label>
           <div className="mt-1">
             <Autocomplete
               options={withSavedFallback(timezoneOptions, form.timezone)}
               value={form.timezone}
               onValueChange={(v) => setForm({ ...form, timezone: v ?? "" })}
-              placeholder="Select timezone"
-              searchPlaceholder="Search timezones"
+              placeholder={t("organizationPage.selectTimezone")}
+              searchPlaceholder={t("organizationPage.searchTimezones")}
               clearable={false}
               disabled={!canEdit}
             />
           </div>
         </div>
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Currency</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            {t("organizationPage.currency")}
+          </label>
           <div className="mt-1">
             <Autocomplete
               options={withSavedFallback(currencyOptions, form.currency)}
               value={form.currency}
               onValueChange={(v) => setForm({ ...form, currency: v ?? "" })}
-              placeholder="Select currency"
-              searchPlaceholder="Search currencies"
+              placeholder={t("organizationPage.selectCurrency")}
+              searchPlaceholder={t("organizationPage.searchCurrencies")}
               clearable={false}
               disabled={!canEdit}
             />
           </div>
         </div>
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Language</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            {t("organizationPage.language")}
+          </label>
           <div className="mt-1">
             <Autocomplete
               options={withSavedFallback(languageOptions, form.language)}
               value={form.language}
               onValueChange={(v) => setForm({ ...form, language: v ?? "" })}
-              placeholder="Select language"
-              searchPlaceholder="Search languages"
+              placeholder={t("organizationPage.selectLanguage")}
+              searchPlaceholder={t("organizationPage.searchLanguages")}
               clearable={false}
               disabled={!canEdit}
             />
@@ -481,7 +511,7 @@ function LocaleSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolea
           disabled={mut.isPending}
           className="px-4 h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
         >
-          {mut.isPending ? "Saving" : "Save changes"}
+          {mut.isPending ? t("organizationPage.saving") : t("organizationPage.saveChanges")}
         </button>
       )}
     </div>
@@ -489,6 +519,7 @@ function LocaleSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolea
 }
 
 function HoursSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean }) {
+  const { t } = useTranslation();
   const [workingDays, setWorkingDays] = useState<number[]>(org.working_days ?? [1, 2, 3, 4, 5]);
   const [hours, setHours] = useState<OrganizationRow["business_hours"]>(() => {
     const base: OrganizationRow["business_hours"] = {};
@@ -508,18 +539,18 @@ function HoursSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
   async function save() {
     try {
       await mut.mutateAsync({ working_days: workingDays, business_hours: hours });
-      toast.success("Business hours updated");
+      toast.success(t("organizationPage.businessHoursUpdated"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
+      toast.error(e instanceof Error ? e.message : t("organizationPage.updateFailed"));
     }
   }
 
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h2 className="font-bold text-xl">Working days</h2>
+        <h2 className="font-bold text-xl">{t("organizationPage.workingDays")}</h2>
         <p className="text-sm text-muted-foreground">
-          Days when your team is available to respond to customers.
+          {t("organizationPage.workingDaysDescription")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {DAYS.map((d) => {
@@ -543,9 +574,9 @@ function HoursSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
       </div>
 
       <div>
-        <h2 className="font-bold text-xl">Business hours</h2>
+        <h2 className="font-bold text-xl">{t("organizationPage.businessHours")}</h2>
         <p className="text-sm text-muted-foreground">
-          Times shown in the organization's timezone ({org.timezone}).
+          {t("organizationPage.timezoneDescription", { timezone: org.timezone })}
         </p>
         <div className="mt-3 space-y-2">
           {DAYS.map((d) => {
@@ -563,7 +594,7 @@ function HoursSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
                   onChange={(v) => setHours({ ...hours, [d.id]: { ...h, open: v ?? "" } })}
                   className="w-32"
                 />
-                <span className="text-xs text-muted-foreground">to</span>
+                <span className="text-xs text-muted-foreground">{t("organizationPage.to")}</span>
                 <TimePicker
                   value={h.close}
                   disabled={!canEdit || !enabled}
@@ -582,7 +613,7 @@ function HoursSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
           disabled={mut.isPending}
           className="px-4 h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
         >
-          {mut.isPending ? "Saving" : "Save changes"}
+          {mut.isPending ? t("organizationPage.saving") : t("organizationPage.saveChanges")}
         </button>
       )}
     </div>
@@ -590,6 +621,7 @@ function HoursSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
 }
 
 function BrandSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean }) {
+  const { t } = useTranslation();
   const [brand, setBrand] = useState({
     primary_color: org.brand_settings?.primary_color ?? "#303030",
     accent_color: org.brand_settings?.accent_color ?? "#22C55E",
@@ -600,29 +632,26 @@ function BrandSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
   async function save() {
     try {
       await mut.mutateAsync({ brand_settings: brand });
-      toast.success("Brand updated");
+      toast.success(t("organizationPage.brandUpdated"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
+      toast.error(e instanceof Error ? e.message : t("organizationPage.updateFailed"));
     }
   }
 
   return (
     <div className="space-y-5 max-w-xl">
-      <h2 className="font-bold text-xl">Brand</h2>
-      <p className="text-sm text-muted-foreground">
-        Colors and assets used across customer-facing surfaces (WhatsApp templates, portal,
-        invoices).
-      </p>
+      <h2 className="font-bold text-xl">{t("organizationPage.brandTitle")}</h2>
+      <p className="text-sm text-muted-foreground">{t("organizationPage.brandDescription")}</p>
 
       <div className="grid gap-4 md:grid-cols-2">
         <ColorField
-          label="Primary color"
+          label={t("organizationPage.primaryColor")}
           value={brand.primary_color}
           onChange={(v) => setBrand({ ...brand, primary_color: v })}
           disabled={!canEdit}
         />
         <ColorField
-          label="Accent color"
+          label={t("organizationPage.accentColor")}
           value={brand.accent_color}
           onChange={(v) => setBrand({ ...brand, accent_color: v })}
           disabled={!canEdit}
@@ -630,7 +659,7 @@ function BrandSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
       </div>
 
       <LogoUpload
-        label="Dark-mode logo"
+        label={t("organizationPage.darkModeLogo")}
         logoUrl={brand.logo_dark_url}
         fallback={null}
         scope={{ kind: "org", orgId: org.id }}
@@ -643,7 +672,7 @@ function BrandSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
       <div className="rounded-control border border-border p-4 flex items-center gap-4">
         <div className="w-12 h-12 rounded-control" style={{ background: brand.primary_color }} />
         <div className="w-12 h-12 rounded-control" style={{ background: brand.accent_color }} />
-        <span className="text-xs text-muted-foreground">Preview</span>
+        <span className="text-xs text-muted-foreground">{t("organizationPage.preview")}</span>
       </div>
 
       {canEdit && (
@@ -652,7 +681,7 @@ function BrandSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
           disabled={mut.isPending}
           className="px-4 h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
         >
-          {mut.isPending ? "Saving" : "Save changes"}
+          {mut.isPending ? t("organizationPage.saving") : t("organizationPage.saveChanges")}
         </button>
       )}
     </div>
@@ -662,18 +691,28 @@ function BrandSection({ org, canEdit }: { org: OrganizationRow; canEdit: boolean
 const ACTIVITY_PAGE_SIZE = 50;
 
 function ActivitySection({ orgId }: { orgId: string }) {
+  const { t } = useTranslation();
   const [limit, setLimit] = useState(ACTIVITY_PAGE_SIZE);
   const { data, isLoading, isFetching } = useOrgAuditLog(orgId, limit);
   const hasMore = (data?.length ?? 0) === limit;
+  const activityActionLabels: Record<string, string> = {
+    create: t("organizationPage.activityActions.create"),
+    update: t("organizationPage.activityActions.update"),
+    delete: t("organizationPage.activityActions.delete"),
+    invite: t("organizationPage.activityActions.invite"),
+    login: t("organizationPage.activityActions.login"),
+  };
   return (
     <div>
-      <h2 className="font-bold text-xl mb-1">Activity log</h2>
-      <p className="text-sm text-muted-foreground mb-4">Changes made in this organization.</p>
+      <h2 className="font-bold text-xl mb-1">{t("organizationPage.activityTitle")}</h2>
+      <p className="text-sm text-muted-foreground mb-4">
+        {t("organizationPage.activityDescription")}
+      </p>
       {isLoading ? (
-        <div className="text-sm text-muted-foreground">Loading</div>
+        <div className="text-sm text-muted-foreground">{t("organizationPage.loading")}</div>
       ) : !data || data.length === 0 ? (
         <div className="rounded-control border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-          No activity yet.
+          {t("organizationPage.noActivity")}
         </div>
       ) : (
         <>
@@ -683,17 +722,20 @@ function ActivitySection({ orgId }: { orgId: string }) {
                 <span
                   className={`shrink-0 mt-0.5 px-2 py-0.5 rounded-control text-xs font-medium ${badgeForAction(row.action)}`}
                 >
-                  {row.action}
+                  {activityActionLabels[row.action] ?? row.action}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">
-                    {row.resource_type} <span className="text-muted-foreground font-normal">·</span>{" "}
+                    {row.resource_type === "organization"
+                      ? t("organizationPage.title")
+                      : row.resource_type}{" "}
+                    <span className="text-muted-foreground font-normal">·</span>{" "}
                     <span className="text-muted-foreground font-mono text-xs">
                       {row.resource_id}
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {new Date(row.created_at).toLocaleString()}
+                    {new Date(row.created_at).toLocaleString("id-ID")}
                   </div>
                 </div>
               </li>
@@ -706,7 +748,7 @@ function ActivitySection({ orgId }: { orgId: string }) {
                 disabled={isFetching}
                 className="px-4 h-9 rounded-control border border-input bg-surface text-sm font-medium hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isFetching ? "Loading" : "Load more"}
+                {isFetching ? t("organizationPage.loading") : t("organizationPage.loadMore")}
               </button>
             </div>
           )}
@@ -739,6 +781,7 @@ function DangerSection({
   org: OrganizationRow;
   role: "owner" | "admin" | "member" | null | undefined;
 }) {
+  const { t } = useTranslation();
   const isOwner = role === "owner";
   const { data: members } = useOrgMembers(org.id);
   const transferable = useMemo(() => (members ?? []).filter((m) => m.role !== "owner"), [members]);
@@ -759,15 +802,21 @@ function DangerSection({
   const memberLabel = (member: (typeof transferable)[number]) => {
     const name = member.display_name?.trim() || member.full_name?.trim();
     if (name && member.email) return `${name} — ${member.email}`;
-    return name || member.email || `Member ${member.user_id.slice(0, 8)}`;
+    return (
+      name ||
+      member.email ||
+      t("organizationPage.memberFallback", { id: member.user_id.slice(0, 8) })
+    );
   };
-  const selectedMemberLabel = selectedMember ? memberLabel(selectedMember) : "selected member";
-  const TRANSFER_PHRASE = "transfer ownership";
+  const selectedMemberLabel = selectedMember
+    ? memberLabel(selectedMember)
+    : t("organizationPage.selectedMember");
+  const transferPhrase = t("organizationPage.transferPhrase");
   const isBusy = transferMut.isPending || deleteMut.isPending;
 
   function openTransfer() {
     if (!newOwnerId) {
-      toast.error("Pick a member to transfer to");
+      toast.error(t("organizationPage.pickMember"));
       return;
     }
     setTransferError(null);
@@ -779,12 +828,12 @@ function DangerSection({
     setTransferError(null);
     try {
       await transferMut.mutateAsync(newOwnerId);
-      toast.success(`Ownership transferred to ${selectedMemberLabel}`);
+      toast.success(t("organizationPage.ownershipTransferred", { member: selectedMemberLabel }));
       setNewOwnerId("");
       setTransferConfirmText("");
       setTransferStep(0);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Transfer failed. Please try again.";
+      const msg = e instanceof Error ? e.message : t("organizationPage.transferFailed");
       setTransferError(msg);
       toast.error(msg);
     }
@@ -792,7 +841,7 @@ function DangerSection({
 
   function openDelete() {
     if (confirmName !== org.name) {
-      toast.error("Type the organization name to confirm");
+      toast.error(t("organizationPage.typeNameToConfirm"));
       return;
     }
     setDeleteError(null);
@@ -804,12 +853,12 @@ function DangerSection({
     setDeleteError(null);
     try {
       await deleteMut.mutateAsync();
-      toast.success("Organization deleted");
+      toast.success(t("organizationPage.organizationDeleted"));
       setDeleteStep(0);
       await supabase.auth.getSession();
       navigate({ to: "/dashboard", replace: true });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Delete failed. Please try again.";
+      const msg = e instanceof Error ? e.message : t("organizationPage.deleteFailed");
       setDeleteError(msg);
       toast.error(msg);
     }
@@ -818,28 +867,27 @@ function DangerSection({
   if (!isOwner) {
     return (
       <div className="rounded-control border border-dashed border-border p-6 text-sm text-muted-foreground">
-        Only the organization owner can transfer ownership or delete the organization.
+        {t("organizationPage.ownerOnly")}
       </div>
     );
   }
 
   return (
     <div className="space-y-8 max-w-xl">
-      {/* Transfer ownership */}
+      {/* Pengalihan kepemilikan */}
       <div className="rounded-control border border-border p-5">
-        <h3 className="font-display font-semibold">Transfer ownership</h3>
+        <h3 className="font-display font-semibold">{t("organizationPage.transferOwnership")}</h3>
         <p className="text-sm text-muted-foreground mt-1">
-          The new owner gets full control. You'll be demoted to admin and lose the ability to delete
-          this organization.
+          {t("organizationPage.transferDescription")}
         </p>
         <div className="mt-4 space-y-3">
           <Select
-            label="New owner"
+            label={t("organizationPage.newOwner")}
             value={newOwnerId}
             onChange={setNewOwnerId}
             disabled={isBusy}
             options={[
-              { value: "", label: "Select a member" },
+              { value: "", label: t("organizationPage.selectMember") },
               ...transferable.map((m) => ({
                 value: m.user_id,
                 label: memberLabel(m),
@@ -851,21 +899,24 @@ function DangerSection({
             disabled={isBusy || !newOwnerId}
             className="px-4 h-10 rounded-control border border-input bg-surface text-sm font-medium hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {transferMut.isPending ? "Transferring" : "Transfer ownership"}
+            {transferMut.isPending
+              ? t("organizationPage.transferring")
+              : t("organizationPage.transferOwnership")}
           </button>
         </div>
       </div>
 
-      {/* Delete organization */}
+      {/* Hapus organisasi */}
       <div className="rounded-control border border-destructive/40 p-5 bg-destructive/5">
-        <h3 className="font-display font-semibold text-destructive">Delete organization</h3>
+        <h3 className="font-display font-semibold text-destructive">
+          {t("organizationPage.deleteOrganization")}
+        </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          This permanently deletes the organization, all workspaces, contacts, deals, conversations,
-          and files. This cannot be undone.
+          {t("organizationPage.deleteDescription")}
         </p>
         <div className="mt-4 space-y-3">
           <Field
-            label={`Type "${org.name}" to enable`}
+            label={t("organizationPage.typeNameToEnable", { name: org.name })}
             value={confirmName}
             onChange={setConfirmName}
             placeholder={org.name}
@@ -876,12 +927,14 @@ function DangerSection({
             disabled={isBusy || confirmName !== org.name}
             className="px-4 h-10 rounded-control bg-destructive text-destructive-foreground text-sm font-medium hover:bg-destructive/90 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {deleteMut.isPending ? "Deleting" : "Delete organization permanently"}
+            {deleteMut.isPending
+              ? t("organizationPage.deleting")
+              : t("organizationPage.deletePermanently")}
           </button>
         </div>
       </div>
 
-      {/* Transfer: Step 1 — Review */}
+      {/* Pengalihan: Langkah 1 — Tinjau */}
       <AlertDialog
         open={transferStep === 1}
         onOpenChange={(o) => {
@@ -892,26 +945,28 @@ function DangerSection({
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-amber-500" />
-              Review ownership transfer
+              {t("organizationPage.reviewTransfer")}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-2 text-sm">
                 <p>
-                  You are about to transfer ownership of <strong>{org.name}</strong> to{" "}
-                  <strong>{selectedMemberLabel}</strong>.
+                  {t("organizationPage.aboutToTransfer", {
+                    organization: org.name,
+                    member: selectedMemberLabel,
+                  })}
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                  <li>They will get full control, including billing and deletion rights.</li>
-                  <li>
-                    You will be demoted to <strong>admin</strong>.
-                  </li>
-                  <li>You will not be able to reverse this yourself.</li>
+                  <li>{t("organizationPage.fullControl")}</li>
+                  <li>{t("organizationPage.demotedToAdmin")}</li>
+                  <li>{t("organizationPage.cannotReverse")}</li>
                 </ul>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={transferMut.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={transferMut.isPending}>
+              {t("organizationPage.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
@@ -919,13 +974,13 @@ function DangerSection({
               }}
               disabled={transferMut.isPending}
             >
-              Continue
+              {t("organizationPage.continue")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Transfer: Step 2 — Type to confirm */}
+      {/* Pengalihan: Langkah 2 — Ketik untuk mengonfirmasi */}
       <AlertDialog
         open={transferStep === 2}
         onOpenChange={(o) => {
@@ -934,19 +989,18 @@ function DangerSection({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm transfer</AlertDialogTitle>
+            <AlertDialogTitle>{t("organizationPage.confirmTransfer")}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-sm">
                 <p>
-                  Type{" "}
-                  <code className="px-1 py-0.5 rounded bg-muted font-mono">{TRANSFER_PHRASE}</code>{" "}
-                  to confirm.
+                  {t("organizationPage.typePhraseToConfirm")}{" "}
+                  <code className="px-1 py-0.5 rounded bg-muted font-mono">{transferPhrase}</code>
                 </p>
                 <Field
                   label=""
                   value={transferConfirmText}
                   onChange={setTransferConfirmText}
-                  placeholder={TRANSFER_PHRASE}
+                  placeholder={transferPhrase}
                   disabled={transferMut.isPending}
                 />
                 {transferError && (
@@ -958,24 +1012,27 @@ function DangerSection({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={transferMut.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={transferMut.isPending}>
+              {t("organizationPage.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
                 void confirmTransfer();
               }}
               disabled={
-                transferMut.isPending ||
-                transferConfirmText.trim().toLowerCase() !== TRANSFER_PHRASE
+                transferMut.isPending || transferConfirmText.trim().toLowerCase() !== transferPhrase
               }
             >
-              {transferMut.isPending ? "Transferring" : `Transfer to ${selectedMemberLabel}`}
+              {transferMut.isPending
+                ? t("organizationPage.transferring")
+                : t("organizationPage.transferTo", { member: selectedMemberLabel })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete: Step 1 — Warn */}
+      {/* Penghapusan: Langkah 1 — Peringatan */}
       <AlertDialog
         open={deleteStep === 1}
         onOpenChange={(o) => {
@@ -986,25 +1043,25 @@ function DangerSection({
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5" />
-              Permanently delete {org.name}?
+              {t("organizationPage.permanentlyDeleteQuestion", { organization: org.name })}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-2 text-sm">
-                <p>This will immediately and irreversibly delete:</p>
+                <p>{t("organizationPage.deleteImmediately")}</p>
                 <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                  <li>All workspaces, members, and invitations</li>
-                  <li>All contacts, deals, conversations, and messages</li>
-                  <li>All files, media, and integrations</li>
-                  <li>All billing history and audit logs</li>
+                  <li>{t("organizationPage.allWorkspacesMembersInvitations")}</li>
+                  <li>{t("organizationPage.allContactsDealsConversations")}</li>
+                  <li>{t("organizationPage.allFilesMediaIntegrations")}</li>
+                  <li>{t("organizationPage.allBillingHistoryAuditLogs")}</li>
                 </ul>
-                <p className="text-destructive font-medium pt-1">
-                  There is no undo. Backups cannot be restored from the app.
-                </p>
+                <p className="text-destructive font-medium pt-1">{t("organizationPage.noUndo")}</p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMut.isPending}>Keep organization</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMut.isPending}>
+              {t("organizationPage.keepOrganization")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
@@ -1013,13 +1070,13 @@ function DangerSection({
               disabled={deleteMut.isPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              I understand, continue
+              {t("organizationPage.understandContinue")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete: Step 2 — Final type-to-confirm */}
+      {/* Penghapusan: Langkah 2 — Konfirmasi akhir */}
       <AlertDialog
         open={deleteStep === 2}
         onOpenChange={(o) => {
@@ -1028,13 +1085,12 @@ function DangerSection({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-destructive">Final confirmation</AlertDialogTitle>
+            <AlertDialogTitle className="text-destructive">
+              {t("organizationPage.finalConfirmation")}
+            </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-sm">
-                <p>
-                  Type <code className="px-1 py-0.5 rounded bg-muted font-mono">{org.name}</code>{" "}
-                  once more to delete this organization forever.
-                </p>
+                <p>{t("organizationPage.typeNameToDelete", { name: org.name })}</p>
                 <Field
                   label=""
                   value={confirmDelete}
@@ -1051,7 +1107,9 @@ function DangerSection({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMut.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMut.isPending}>
+              {t("organizationPage.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
@@ -1060,7 +1118,9 @@ function DangerSection({
               disabled={deleteMut.isPending || confirmDelete !== org.name}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleteMut.isPending ? "Deleting" : "Delete forever"}
+              {deleteMut.isPending
+                ? t("organizationPage.deleting")
+                : t("organizationPage.deleteForever")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1090,6 +1150,7 @@ function LogoUpload({
   onChange: (v: string) => void;
   previewClassName?: string;
 }) {
+  const { t } = useTranslation();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [showUrlField, setShowUrlField] = useState(false);
@@ -1111,9 +1172,9 @@ function LogoUpload({
       if (isBrandingAssetUrl(prevUrl) && prevUrl !== url) {
         void removeBrandingAsset(prevUrl);
       }
-      toast.success("Logo uploaded");
+      toast.success(t("organizationPage.logoUploaded"));
     } catch (e2) {
-      toast.error(e2 instanceof Error ? e2.message : "Upload failed");
+      toast.error(e2 instanceof Error ? e2.message : t("organizationPage.uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -1155,7 +1216,7 @@ function LogoUpload({
               ) : (
                 <Upload className="w-3.5 h-3.5" />
               )}
-              {uploading ? "Uploading" : "Upload"}
+              {uploading ? t("organizationPage.uploading") : t("organizationPage.upload")}
             </button>
             {logoUrl && (
               <button
@@ -1164,7 +1225,7 @@ function LogoUpload({
                 disabled={disabled || uploading}
                 className="px-3 h-9 rounded-control border border-input bg-surface text-sm font-medium hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
               >
-                <X className="w-3.5 h-3.5" /> Remove
+                <X className="w-3.5 h-3.5" /> {t("organizationPage.remove")}
               </button>
             )}
             <button
@@ -1173,7 +1234,7 @@ function LogoUpload({
               disabled={disabled}
               className="text-xs text-muted-foreground hover:text-foreground underline disabled:opacity-50"
             >
-              {showUrlField ? "Hide URL field" : "Paste URL instead"}
+              {showUrlField ? t("organizationPage.hideUrlField") : t("organizationPage.pasteUrl")}
             </button>
           </div>
           <input ref={fileRef} type="file" accept={BRANDING_ACCEPT} hidden onChange={handleFile} />
@@ -1181,7 +1242,7 @@ function LogoUpload({
             <input
               value={logoUrl}
               onChange={(e) => onChange(e.target.value)}
-              placeholder="https:///logo.png"
+              placeholder="https://contoh.com/logo.png"
               disabled={disabled}
               className="w-full h-9 px-3 rounded-control border border-input bg-surface text-sm"
             />

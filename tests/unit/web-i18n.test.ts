@@ -25,7 +25,22 @@ describe("web Indonesian translations", () => {
     await webI18nReady;
 
     expect(translateNavigationLabel("Inbox", i18n.t)).toBe("Kotak masuk");
+    expect(translateNavigationLabel("Organization", i18n.t)).toBe("Organisasi");
+    expect(translateNavigationLabel("Plan & Billing", i18n.t)).toBe("Paket & penagihan");
+    expect(translateNavigationLabel("Billing Portal", i18n.t)).toBe("Portal penagihan");
+    expect(translateNavigationLabel("Billing Documents", i18n.t)).toBe("Dokumen penagihan");
+    expect(translateNavigationLabel("Usage & Metering", i18n.t)).toBe("Penggunaan & pengukuran");
     expect(translateNavigationLabel("New feature", i18n.t)).toBe("New feature");
+  });
+
+  it("translates organization settings and interpolates confirmation text", async () => {
+    await webI18nReady;
+
+    expect(i18n.t("organizationPage.sections.profile")).toBe("Profil");
+    expect(i18n.t("organizationPage.sections.danger")).toBe("Zona berbahaya");
+    expect(i18n.t("organizationPage.typeNameToDelete", { name: "Toko Andi" })).toBe(
+      'Ketik "Toko Andi" sekali lagi untuk menghapus organisasi ini secara permanen.',
+    );
   });
 
   it("translates the primary inbox and contact workflows", async () => {

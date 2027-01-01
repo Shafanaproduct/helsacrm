@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { beginPlanChange, previewPlanChange } from "@/lib/billing/plan-change.functions";
 
-import { useCurrencyFormatter } from "@/hooks/use-currency";
+import { IdrEstimate } from "@/components/app/billing/idr-estimate";
 import { useZonedDateFormatter } from "@/hooks/use-timezone";
 export type CatalogPlan = {
   code: string;
@@ -57,11 +57,6 @@ export function PlanChangeDialog({
   initialPlanCode?: string | undefined;
   onApplied: () => void;
 }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 0,
-  });
   const zonedDate = useZonedDateFormatter();
   const [interval, setBillingInterval] = useState<"month" | "year">("month");
   const [selected, setSelected] = useState<string | null>(initialPlanCode ?? null);
@@ -111,15 +106,15 @@ export function PlanChangeDialog({
       }),
     onSuccess: (res) => {
       if (res.mode === "checkout") {
-        toast.info("Redirecting to secure checkout");
+        toast.info("Mengalihkan ke halaman pembayaran aman");
         window.location.assign(res.url);
         return;
       }
       onOpenChange(false);
       toast.success(
         res.mode === "scheduled"
-          ? `Change scheduled${res.effective_date ? ` for ${zonedDate(res.effective_date, { dateStyle: "short" })}` : " for your renewal date"}.`
-          : "Your plan has been updated.",
+          ? `Perubahan dijadwalkan${res.effective_date ? ` pada ${zonedDate(res.effective_date, { dateStyle: "short" })}` : " pada tanggal perpanjangan Anda"}.`
+          : "Paket Anda telah diperbarui.",
       );
       onApplied();
     },
@@ -141,11 +136,11 @@ export function PlanChangeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{selected ? "Review your change" : "Change plan"}</DialogTitle>
+          <DialogTitle>{selected ? "Tinjau perubahan" : "Ubah paket"}</DialogTitle>
           <DialogDescription>
             {selected
-              ? "Confirm what changes, when it takes effect, and what you'll be charged today."
-              : "Pick the plan you want to move to."}
+              ? "Periksa perubahan, waktu berlakunya, dan biaya yang dikenakan hari ini."
+              : "Pilih paket yang ingin Anda gunakan."}
           </DialogDescription>
         </DialogHeader>
 
@@ -159,7 +154,7 @@ export function PlanChangeDialog({
                   onClick={() => setBillingInterval(v)}
                   className={`rounded-control px-4 py-1 ${interval === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
                 >
-                  {v === "month" ? "Monthly" : "Yearly"}
+                  {v === "month" ? "Bulanan" : "Tahunan"}
                 </button>
               ))}
             </div>
@@ -182,13 +177,14 @@ export function PlanChangeDialog({
                         <div className="text-xs capitalize text-muted-foreground">{p.tier}</div>
                       </div>
                       {isCurrent ? (
-                        <Badge variant="outline">Current</Badge>
+                        <Badge variant="outline">Saat ini</Badge>
                       ) : p.highlight ? (
-                        <Badge variant="secondary">Popular</Badge>
+                        <Badge variant="secondary">Populer</Badge>
                       ) : null}
                     </div>
                     <div className="mt-2 text-sm">
-                      {money(p.price_cents, p.currency)} / {p.interval}
+                      <IdrEstimate cents={p.price_cents} currency={p.currency} /> /{" "}
+                      {p.interval === "year" ? "tahun" : "bulan"}
                     </div>
                   </button>
                 );
@@ -197,7 +193,7 @@ export function PlanChangeDialog({
           </>
         ) : previewQ.isLoading ? (
           <div className="flex items-center gap-2 p-6 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Calculating your change
+            <Loader2 className="size-4 animate-spin" /> Menghitung perubahan
           </div>
         ) : previewQ.isError ? (
           <p className="p-4 text-sm text-destructive">{(previewQ.error as Error).message}</p>
@@ -205,7 +201,7 @@ export function PlanChangeDialog({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3 rounded-control border border-border bg-surface p-4">
               <span className="text-sm text-muted-foreground">
-                {preview.current_plan?.name ?? "No plan"}
+                {preview.current_plan?.name ?? "Tidak ada paket"}
               </span>
               {dirIcon}
               <span className="font-medium">{preview.target_plan.name}</span>
@@ -216,43 +212,57 @@ export function PlanChangeDialog({
                 {preview.direction}
               </Badge>
               <span className="ml-auto text-sm">
-                {money(preview.target_plan.price_cents, preview.target_plan.currency)} /{" "}
-                {preview.target_plan.interval}
+                <IdrEstimate
+                  cents={preview.target_plan.price_cents}
+                  currency={preview.target_plan.currency}
+                />{" "}
+                / {preview.target_plan.interval === "year" ? "tahun" : "bulan"}
               </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-control border border-border p-4 text-sm">
-                <p className="font-medium">Billing</p>
+                <p className="font-medium">Penagihan</p>
                 {preview.proration_credit_cents > 0 && (
                   <p className="mt-1 text-muted-foreground">
-                    Unused credit from your current period:{" "}
-                    {money(preview.proration_credit_cents, preview.currency)}
+                    Sisa kredit dari periode saat ini:{" "}
+                    <IdrEstimate
+                      cents={preview.proration_credit_cents}
+                      currency={preview.currency}
+                    />
                   </p>
                 )}
                 <p className="mt-1 text-muted-foreground">
-                  {effectiveAtPeriodEnd
-                    ? "Nothing is charged today — the new price applies at your next renewal."
-                    : preview.requires_checkout
-                      ? `Due today at checkout: ${money(preview.amount_due_now_cents, preview.currency)}`
-                      : manualActivationNeeded
-                        ? "Online payment isn't available for this plan. Contact the platform administrator to activate this paid plan."
-                        : "No payment required — entitlement updates immediately."}
+                  {effectiveAtPeriodEnd ? (
+                    "Tidak ada biaya hari ini — harga baru berlaku pada perpanjangan berikutnya."
+                  ) : preview.requires_checkout ? (
+                    <>
+                      Jumlah yang harus dibayar hari ini:{" "}
+                      <IdrEstimate
+                        cents={preview.amount_due_now_cents}
+                        currency={preview.currency}
+                      />
+                    </>
+                  ) : manualActivationNeeded ? (
+                    "Pembayaran online belum tersedia untuk paket ini. Hubungi administrator platform untuk mengaktifkan paket berbayar."
+                  ) : (
+                    "Tidak perlu pembayaran — hak akses diperbarui langsung."
+                  )}
                 </p>
                 {preview.checkout_provider && !effectiveAtPeriodEnd && (
                   <p className="mt-1 text-xs text-muted-foreground capitalize">
-                    via {preview.checkout_provider}
+                    melalui {preview.checkout_provider}
                   </p>
                 )}
               </div>
               <div className="rounded-control border border-border p-4 text-sm">
-                <p className="font-medium">Takes effect</p>
+                <p className="font-medium">Mulai berlaku</p>
                 <p className="mt-1 text-muted-foreground">
                   {effectiveAtPeriodEnd && preview.effective_date
                     ? zonedDate(preview.effective_date, { dateStyle: "short" })
                     : effectiveAtPeriodEnd
-                      ? "At your next renewal"
-                      : "Immediately"}
+                      ? "Pada perpanjangan berikutnya"
+                      : "Segera"}
                 </p>
                 <div className="mt-3 flex gap-2">
                   <Button
@@ -260,7 +270,7 @@ export function PlanChangeDialog({
                     variant={!effectiveAtPeriodEnd ? "default" : "outline"}
                     onClick={() => setAtPeriodEnd(false)}
                   >
-                    Now
+                    Sekarang
                   </Button>
                   <Button
                     size="sm"
@@ -268,7 +278,7 @@ export function PlanChangeDialog({
                     onClick={() => setAtPeriodEnd(true)}
                     disabled={!preview.current_plan}
                   >
-                    At renewal
+                    Saat perpanjangan
                   </Button>
                 </div>
               </div>
@@ -295,7 +305,8 @@ export function PlanChangeDialog({
                         key={l}
                         className="flex items-start gap-2 capitalize text-muted-foreground"
                       >
-                        <Minus className="mt-0.5 size-4 shrink-0 text-destructive" /> You lose {l}
+                        <Minus className="mt-0.5 size-4 shrink-0 text-destructive" /> Anda
+                        kehilangan {l}
                       </li>
                     ))}
                   </ul>
@@ -312,7 +323,7 @@ export function PlanChangeDialog({
               onClick={() => setSelected(null)}
               disabled={beginMut.isPending}
             >
-              Back
+              Kembali
             </Button>
           )}
           <Button
@@ -324,12 +335,12 @@ export function PlanChangeDialog({
             {beginMut.isPending && <Loader2 className="mr-1 size-4 animate-spin" />}
             {preview?.requires_checkout && !effectiveAtPeriodEnd ? (
               <>
-                Continue to checkout <ExternalLink className="ml-1 size-3.5" />
+                Lanjutkan ke pembayaran <ExternalLink className="ml-1 size-3.5" />
               </>
             ) : effectiveAtPeriodEnd ? (
-              "Schedule change"
+              "Jadwalkan perubahan"
             ) : (
-              "Confirm change"
+              "Konfirmasi perubahan"
             )}
           </Button>
         </DialogFooter>

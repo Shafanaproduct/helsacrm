@@ -26,6 +26,7 @@ import {
 } from "@/lib/billing/plans.functions";
 import { PlanChangeDialog } from "@/components/app/billing/plan-change-dialog";
 import { CheckoutReturnBanner } from "@/components/app/billing/checkout-return-banner";
+import { IdrEstimate, IdrEstimateProvider } from "@/components/app/billing/idr-estimate";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,12 +43,11 @@ import {
 import { RichTextarea } from "@/shared/components/rich-textarea";
 import { toast } from "sonner";
 
-import { useCurrencyFormatter } from "@/hooks/use-currency";
 import { useZonedDateFormatter } from "@/hooks/use-timezone";
 type BillingSearch = { plan?: string; checkout?: "success" | "cancel"; intent?: string };
 
 export const Route = createFileRoute("/_authenticated/billing")({
-  staticData: { breadcrumb: "Billing" },
+  staticData: { breadcrumb: "Paket & Penagihan" },
   validateSearch: (search: Record<string, unknown>): BillingSearch => ({
     plan: typeof search["plan"] === "string" ? (search["plan"] as string) : undefined,
     checkout:
@@ -58,15 +58,22 @@ export const Route = createFileRoute("/_authenticated/billing")({
   }),
   head: () => ({
     meta: [
-      { title: "Billing" },
-      { name: "description", content: "Manage your subscription, seats, and invoices." },
+      { title: "Paket & Penagihan" },
+      { name: "description", content: "Kelola paket, pengguna, dan faktur organisasi Anda." },
     ],
   }),
   component: BillingPage,
 });
 
 function BillingPage() {
-  const fmt = useCurrencyFormatter({ locale: "en-US", fromCents: true, maximumFractionDigits: 0 });
+  return (
+    <IdrEstimateProvider>
+      <BillingContent />
+    </IdrEstimateProvider>
+  );
+}
+
+function BillingContent() {
   const zonedDate = useZonedDateFormatter();
   const orgs = useActiveOrganization();
   const orgId = orgs.active?.id;
@@ -118,7 +125,7 @@ function BillingPage() {
     mutationFn: (v: { at_period_end: boolean; reason?: string }) =>
       cancelFn({ data: { organization_id: orgId!, ...v } }),
     onSuccess: () => {
-      toast.success("Subscription canceled");
+      toast.success("Langganan dibatalkan");
       invalidate();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -126,21 +133,21 @@ function BillingPage() {
   const pauseMut = useMutation({
     mutationFn: () => pauseFn({ data: { organization_id: orgId! } }),
     onSuccess: () => {
-      toast.success("Subscription paused");
+      toast.success("Langganan dijeda");
       invalidate();
     },
   });
   const resumeMut = useMutation({
     mutationFn: () => resumeFn({ data: { organization_id: orgId! } }),
     onSuccess: () => {
-      toast.success("Subscription resumed");
+      toast.success("Langganan dilanjutkan");
       invalidate();
     },
   });
   const trialMut = useMutation({
     mutationFn: (plan_code: string) => trialFn({ data: { organization_id: orgId!, plan_code } }),
     onSuccess: () => {
-      toast.success("Trial started");
+      toast.success("Masa uji coba dimulai");
       invalidate();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -190,27 +197,37 @@ function BillingPage() {
     if (l.messages_per_month)
       items.push(
         l.messages_per_month === -1
-          ? "Unlimited messages"
-          : `${Number(l.messages_per_month).toLocaleString()} messages / month`,
+          ? "Pesan tanpa batas"
+          : `${Number(l.messages_per_month).toLocaleString("id-ID")} pesan / bulan`,
       );
-    if (l.agents) items.push(l.agents === -1 ? "Unlimited agents" : `${l.agents} agents`);
+    if (l.agents) items.push(l.agents === -1 ? "Agen tanpa batas" : `${l.agents} agen`);
     if (f.ai) items.push("AI Studio");
-    if (f.automations) items.push("Automations");
-    if (f.api) items.push("API access");
+    if (f.automations) items.push("Otomatisasi");
+    if (f.api) items.push("Akses API");
     return items;
   }, [sub]);
 
   const statusBadge = (s: string) => {
     const map: Record<string, string> = {
-      active: "default",
-      trialing: "secondary",
-      paused: "outline",
-      canceled: "destructive",
-      past_due: "destructive",
+      active: "Aktif",
+      trialing: "Masa uji coba",
+      paused: "Dijeda",
+      canceled: "Dibatalkan",
+      past_due: "Terlambat",
     };
     return (
-      <Badge variant={(map[s] ?? "outline") as never} className="capitalize">
-        {s.replace(/_/g, " ")}
+      <Badge
+        variant={
+          (s === "active"
+            ? "default"
+            : s === "trialing"
+              ? "secondary"
+              : s === "canceled" || s === "past_due"
+                ? "destructive"
+                : "outline") as never
+        }
+      >
+        {map[s] ?? s.replace(/_/g, " ")}
       </Badge>
     );
   };
@@ -220,7 +237,7 @@ function BillingPage() {
 
   return (
     <>
-      <AppTopbar title="Billing" subtitle="Plan, seats, and invoices" />
+      <AppTopbar title="Paket & Penagihan" subtitle="Paket, jumlah pengguna, dan faktur" />
       <main className="p-6 space-y-6 max-w-7xl">
         {search.checkout && search.intent && orgId && (
           <CheckoutReturnBanner
@@ -242,16 +259,16 @@ function BillingPage() {
         )}
         {orgs.isLoading || subQ.isLoading ? (
           <div className="rounded-control border border-border bg-surface p-8 flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading subscription
+            <Loader2 className="w-4 h-4 animate-spin" /> Memuat langganan
           </div>
         ) : !orgId ? (
           <div className="rounded-control border border-destructive/30 bg-destructive/5 p-6">
             <h3 className="font-display text-lg font-semibold">
-              Organization setup needs attention
+              Pengaturan organisasi memerlukan perhatian
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Refresh this page to retry automatic setup. If it still fails, contact your platform
-              administrator.
+              Muat ulang halaman ini untuk mencoba penyiapan otomatis lagi. Jika masalah berlanjut,
+              hubungi administrator platform.
             </p>
           </div>
         ) : !sub ? (
@@ -266,27 +283,28 @@ function BillingPage() {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-xs uppercase   text-accent font-medium">Current plan</p>
+                    <p className="text-xs uppercase text-accent font-medium">Paket saat ini</p>
                     {statusBadge(sub.status)}
                   </div>
                   <h3 className="mt-1 font-display text-2xl font-semibold">{sub.plan.name}</h3>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {fmt(sub.plan.price_cents, sub.plan.currency)} / {sub.plan.interval}
+                    <IdrEstimate cents={sub.plan.price_cents} currency={sub.plan.currency} /> /{" "}
+                    {sub.plan.interval === "year" ? "tahun" : "bulan"}
                     {sub.current_period_end &&
-                      ` · renews ${zonedDate(sub.current_period_end, { dateStyle: "short" })}`}
+                      ` · diperpanjang ${zonedDate(sub.current_period_end, { dateStyle: "short" })}`}
                     {sub.trial_ends_at &&
                       sub.status === "trialing" &&
-                      ` · trial ends ${zonedDate(sub.trial_ends_at, { dateStyle: "short" })}`}
+                      ` · uji coba berakhir ${zonedDate(sub.trial_ends_at, { dateStyle: "short" })}`}
                   </p>
                   {sub.cancel_at && (
                     <p className="mt-1 text-sm text-destructive">
-                      Cancels on {zonedDate(sub.cancel_at, { dateStyle: "short" })}
+                      Berakhir pada {zonedDate(sub.cancel_at, { dateStyle: "short" })}
                     </p>
                   )}
                 </div>
                 <div className="flex gap-2 flex-wrap">
                   <Button variant="outline" onClick={() => setChangeOpen(true)}>
-                    Change plan
+                    Ubah paket
                   </Button>
 
                   {isActive && (
@@ -295,7 +313,7 @@ function BillingPage() {
                       onClick={() => pauseMut.mutate()}
                       disabled={pauseMut.isPending}
                     >
-                      <Pause className="w-4 h-4 " /> Pause
+                      <Pause className="w-4 h-4 " /> Jeda
                     </Button>
                   )}
                   {isPaused && (
@@ -304,7 +322,7 @@ function BillingPage() {
                       onClick={() => resumeMut.mutate()}
                       disabled={resumeMut.isPending}
                     >
-                      <Play className="w-4 h-4 " /> Resume
+                      <Play className="w-4 h-4 " /> Lanjutkan
                     </Button>
                   )}
                   {isActive && !sub.cancel_at && (
@@ -334,7 +352,7 @@ function BillingPage() {
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-medium">Recommended: {rec.recommended_plan.name}</h4>
+                  <h4 className="font-medium">Disarankan: {rec.recommended_plan.name}</h4>
                   <p className="text-sm text-muted-foreground mt-1">{rec.reason}</p>
                 </div>
                 <Button
@@ -344,7 +362,7 @@ function BillingPage() {
                     setChangeOpen(true);
                   }}
                 >
-                  Switch <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
+                  Ganti <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
                 </Button>
               </section>
             )}
@@ -353,10 +371,11 @@ function BillingPage() {
 
         <section className="rounded-control border border-border bg-surface p-6">
           <h3 className="font-display font-semibold flex items-center gap-2">
-            <CreditCard className="w-4 h-4" /> Payment method
+            <CreditCard className="w-4 h-4" /> Metode pembayaran
           </h3>
           <p className="text-sm text-muted-foreground mt-2">
-            No card on file. You'll be prompted when your trial ends.
+            Belum ada kartu tersimpan. Anda akan diminta menambahkan kartu saat masa uji coba
+            berakhir.
           </p>
         </section>
 
@@ -395,13 +414,12 @@ function NoSubscription({
   onStartTrial: (code: string) => void;
   pending: boolean;
 }) {
-  const fmt = useCurrencyFormatter({ locale: "en-US", fromCents: true, maximumFractionDigits: 0 });
   const monthly = plans.filter((p) => p.interval === "month");
   return (
     <div className="rounded-control border border-dashed border-border p-8 text-center">
-      <h3 className="font-display text-xl font-semibold">Start your free trial</h3>
+      <h3 className="font-display text-xl font-semibold">Mulai masa uji coba gratis</h3>
       <p className="text-sm text-muted-foreground mt-1">
-        Try any plan free for 14 days. No credit card required.
+        Coba paket apa pun secara gratis selama 14 hari. Kartu kredit tidak diperlukan.
       </p>
       <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {monthly.map((p) => (
@@ -414,7 +432,7 @@ function NoSubscription({
             <div className="text-xs uppercase   text-muted-foreground">{p.code}</div>
             <div className="mt-1 font-medium">{p.name}</div>
             <div className="mt-1 text-sm text-muted-foreground">
-              {fmt(p.price_cents, p.currency)} / mo
+              <IdrEstimate cents={p.price_cents} currency={p.currency} /> / bln
             </div>
           </button>
         ))}
@@ -437,19 +455,19 @@ function CancelDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" className="text-destructive hover:text-destructive">
-          <XCircle className="w-4 h-4 " /> Cancel
+          <XCircle className="w-4 h-4 " /> Batalkan
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancel subscription</DialogTitle>
+          <DialogTitle>Batalkan langganan</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          You'll keep access until the end of your current billing period. We'd love to hear what we
-          could do better.
+          Anda tetap dapat menggunakan layanan hingga periode penagihan berakhir. Beri tahu kami apa
+          yang dapat kami tingkatkan.
         </p>
         <RichTextarea
-          placeholder="Why are you canceling? (optional)"
+          placeholder="Apa alasan Anda membatalkan? (opsional)"
           value={reason}
           onChange={(v) => setReason(v)}
           rows={3}
@@ -461,12 +479,12 @@ function CancelDialog({
             onCheckedChange={(v) => setImmediate(v === true)}
           />
           <Label htmlFor="cancel-immediate-billing" className="font-normal">
-            Cancel immediately instead of at period end
+            Batalkan sekarang, bukan pada akhir periode
           </Label>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Keep subscription
+            Pertahankan langganan
           </Button>
           <Button
             variant="destructive"
@@ -476,7 +494,7 @@ function CancelDialog({
             }}
             disabled={pending}
           >
-            Confirm cancellation
+            Konfirmasi pembatalan
           </Button>
         </DialogFooter>
       </DialogContent>

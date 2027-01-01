@@ -45,6 +45,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { IdrEstimate, IdrEstimateProvider } from "@/components/app/billing/idr-estimate";
 
 import {
   listPublicPlans,
@@ -68,25 +69,32 @@ import {
   reactivateSubscription,
 } from "@/lib/billing/portal.functions";
 
-import { useCurrencyFormatter } from "@/hooks/use-currency";
 export const Route = createFileRoute("/_authenticated/portal")({
-  staticData: { breadcrumb: "Billing portal" },
+  staticData: { breadcrumb: "Portal penagihan" },
   head: () => ({
     meta: [
-      { title: "Billing portal" },
+      { title: "Portal penagihan" },
       {
         name: "description",
-        content:
-          "Self-service billing: manage your plan, invoices, payment methods, taxes, coupons, and usage.",
+        content: "Kelola paket, faktur, metode pembayaran, pajak, kupon, dan penggunaan Anda.",
       },
     ],
   }),
   component: PortalPage,
 });
 
-const shortDate = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString() : "—");
+const shortDate = (v: string | null | undefined) =>
+  v ? new Date(v).toLocaleDateString("id-ID") : "—";
 
 function PortalPage() {
+  return (
+    <IdrEstimateProvider>
+      <PortalContent />
+    </IdrEstimateProvider>
+  );
+}
+
+function PortalContent() {
   // Resolve the ACTIVE org (switcher / stored slot), not just the first
   // membership — otherwise the portal renders "No organization selected"
   // while the org list is still loading or after an org switch.
@@ -139,19 +147,19 @@ function PortalPage() {
   return (
     <>
       <AppTopbar
-        title="Billing portal"
-        subtitle="Plan, invoices, payment methods, taxes, and usage"
+        title="Portal penagihan"
+        subtitle="Paket, faktur, metode pembayaran, pajak, dan penggunaan"
       />
       <main className="p-6 space-y-6 max-w-6xl mx-auto">
         {loading ? (
           <div className="rounded-control border border-border bg-surface p-10 flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading your billing portal
+            <Loader2 className="w-4 h-4 animate-spin" /> Memuat portal penagihan
           </div>
         ) : !orgId ? (
           <div className="rounded-control border p-6 text-sm text-muted-foreground">
             {isMissingContext
-              ? "You are not a member of any organization yet."
-              : "Preparing your organization"}
+              ? "Anda belum menjadi anggota organisasi mana pun."
+              : "Menyiapkan organisasi Anda"}
           </div>
         ) : (
           <>
@@ -166,12 +174,12 @@ function PortalPage() {
 
             <Tabs defaultValue="overview" className="w-full">
               <TabsList className="grid w-full grid-cols-2 md:grid-cols-6">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="plans">Plans</TabsTrigger>
-                <TabsTrigger value="invoices">Invoices</TabsTrigger>
-                <TabsTrigger value="methods">Payment</TabsTrigger>
-                <TabsTrigger value="billing-info">Billing info</TabsTrigger>
-                <TabsTrigger value="usage">Usage</TabsTrigger>
+                <TabsTrigger value="overview">Ringkasan</TabsTrigger>
+                <TabsTrigger value="plans">Paket</TabsTrigger>
+                <TabsTrigger value="invoices">Faktur</TabsTrigger>
+                <TabsTrigger value="methods">Pembayaran</TabsTrigger>
+                <TabsTrigger value="billing-info">Informasi penagihan</TabsTrigger>
+                <TabsTrigger value="usage">Penggunaan</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="space-y-4 mt-4">
@@ -335,11 +343,6 @@ function HeaderCard({
   plans: PlanShape[];
   onChanged: () => void;
 }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 2,
-  });
   const changeFn = useServerFn(changePlan);
   const cancelFn = useServerFn(cancelSubscriptionForOrg);
   const pauseFnS = useServerFn(pauseSubscription);
@@ -349,7 +352,7 @@ function HeaderCard({
   const changeMut = useMutation({
     mutationFn: (code: string) => changeFn({ data: { organization_id: orgId, plan_code: code } }),
     onSuccess: () => {
-      toast.success("Plan updated");
+      toast.success("Paket diperbarui");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -358,7 +361,7 @@ function HeaderCard({
     mutationFn: (v: { reason: string; immediate: boolean }) =>
       cancelFn({ data: { organization_id: orgId, reason: v.reason, at_period_end: !v.immediate } }),
     onSuccess: () => {
-      toast.success("Subscription canceled");
+      toast.success("Langganan dibatalkan");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -366,7 +369,7 @@ function HeaderCard({
   const pauseMut = useMutation({
     mutationFn: () => pauseFnS({ data: { organization_id: orgId } }),
     onSuccess: () => {
-      toast.success("Subscription paused");
+      toast.success("Langganan dijeda");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -374,7 +377,7 @@ function HeaderCard({
   const resumeMut = useMutation({
     mutationFn: () => resumeFnS({ data: { organization_id: orgId } }),
     onSuccess: () => {
-      toast.success("Subscription resumed");
+      toast.success("Langganan dilanjutkan");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -382,7 +385,7 @@ function HeaderCard({
   const reactivateMut = useMutation({
     mutationFn: () => reactivateFn({ data: { organization_id: orgId } }),
     onSuccess: () => {
-      toast.success("Subscription reactivated");
+      toast.success("Langganan diaktifkan kembali");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -403,13 +406,13 @@ function HeaderCard({
     if (l.messages_per_month)
       items.push(
         l.messages_per_month === -1
-          ? "Unlimited messages"
-          : `${Number(l.messages_per_month).toLocaleString()} messages / mo`,
+          ? "Pesan tanpa batas"
+          : `${Number(l.messages_per_month).toLocaleString("id-ID")} pesan / bulan`,
       );
-    if (l.agents) items.push(l.agents === -1 ? "Unlimited agents" : `${l.agents} agents`);
+    if (l.agents) items.push(l.agents === -1 ? "Agen tanpa batas" : `${l.agents} agen`);
     if (f.ai) items.push("AI Studio");
-    if (f.automations) items.push("Automations");
-    if (f.api) items.push("API access");
+    if (f.automations) items.push("Otomatisasi");
+    if (f.api) items.push("Akses API");
     return items;
   }, [sub]);
 
@@ -419,32 +422,42 @@ function HeaderCard({
       <div className="relative flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-xs uppercase   text-accent font-medium">Current plan</p>
+            <p className="text-xs uppercase text-accent font-medium">Paket saat ini</p>
             <Badge variant={statusColor(status)} className="capitalize">
-              {status.replace(/_/g, " ")}
+              {(
+                {
+                  active: "Aktif",
+                  trialing: "Uji coba",
+                  paused: "Dijeda",
+                  canceled: "Dibatalkan",
+                  past_due: "Terlambat",
+                } as Record<string, string>
+              )[status] ?? status.replace(/_/g, " ")}
             </Badge>
             {isTrial && sub?.trial_ends_at && (
               <Badge variant="outline" className="gap-1">
-                <Sparkles className="w-3 h-3" /> Trial ends {shortDate(sub.trial_ends_at)}
+                <Sparkles className="w-3 h-3" /> Uji coba berakhir {shortDate(sub.trial_ends_at)}
               </Badge>
             )}
             {willCancel && (
               <Badge variant="destructive" className="gap-1">
-                <AlertTriangle className="w-3 h-3" /> Cancels {shortDate(sub!.cancel_at)}
+                <AlertTriangle className="w-3 h-3" /> Berakhir {shortDate(sub!.cancel_at)}
               </Badge>
             )}
           </div>
           <h2 className="mt-2 font-display text-3xl font-semibold">
-            {sub?.plan?.name ?? "No active plan"}
+            {sub?.plan?.name ?? "Tidak ada paket aktif"}
           </h2>
           {sub?.plan && (
             <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
               <span>
-                {money(sub.plan.price_cents, sub.plan.currency)} / {sub.plan.interval}
+                <IdrEstimate cents={sub.plan.price_cents} currency={sub.plan.currency} /> /{" "}
+                {sub.plan.interval === "year" ? "tahun" : "bulan"}
               </span>
               {sub.current_period_end && (
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5" /> renews {shortDate(sub.current_period_end)}
+                  <Calendar className="w-3.5 h-3.5" /> diperpanjang{" "}
+                  {shortDate(sub.current_period_end)}
                 </span>
               )}
             </p>
@@ -463,7 +476,8 @@ function HeaderCard({
         <div className="flex gap-2 flex-wrap justify-end">
           {referralCredit > 0 && (
             <Badge variant="secondary" className="gap-1 py-1.5 px-3">
-              <Gift className="w-3.5 h-3.5" /> {money(referralCredit)} credit
+              <Gift className="w-3.5 h-3.5" /> <IdrEstimate cents={referralCredit} currency="USD" />{" "}
+              kredit
             </Badge>
           )}
           {isActive && !willCancel && (
@@ -473,7 +487,7 @@ function HeaderCard({
                 onClick={() => pauseMut.mutate()}
                 disabled={pauseMut.isPending}
               >
-                <PauseCircle className="w-4 h-4 " /> Pause
+                <PauseCircle className="w-4 h-4 " /> Jeda
               </Button>
               <CancelDialog
                 onCancel={(r, i) => cancelMut.mutate({ reason: r, immediate: i })}
@@ -487,12 +501,12 @@ function HeaderCard({
               onClick={() => resumeMut.mutate()}
               disabled={resumeMut.isPending}
             >
-              <PlayCircle className="w-4 h-4 " /> Resume
+              <PlayCircle className="w-4 h-4 " /> Lanjutkan
             </Button>
           )}
           {(willCancel || status === "canceled") && (
             <Button onClick={() => reactivateMut.mutate()} disabled={reactivateMut.isPending}>
-              <RefreshCw className="w-4 h-4 " /> Reactivate
+              <RefreshCw className="w-4 h-4 " /> Aktifkan kembali
             </Button>
           )}
         </div>
@@ -504,7 +518,7 @@ function HeaderCard({
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-medium">Recommended: {rec.recommended_plan.name}</p>
+            <p className="font-medium">Disarankan: {rec.recommended_plan.name}</p>
             <p className="text-sm text-muted-foreground mt-0.5">{rec.reason}</p>
           </div>
           <Button
@@ -512,14 +526,14 @@ function HeaderCard({
             onClick={() => changeMut.mutate(rec.recommended_plan!.code)}
             disabled={changeMut.isPending}
           >
-            Switch <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
+            Ganti paket <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
           </Button>
         </div>
       )}
 
       {!sub && plans.length > 0 && (
         <p className="mt-4 text-sm text-muted-foreground">
-          Choose a plan below to activate your subscription.
+          Pilih paket di bawah untuk mengaktifkan langganan.
         </p>
       )}
     </section>
@@ -540,19 +554,19 @@ function CancelDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" className="text-destructive hover:text-destructive">
-          <XCircle className="w-4 h-4 " /> Cancel plan
+          <XCircle className="w-4 h-4 " /> Batalkan paket
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancel subscription</DialogTitle>
+          <DialogTitle>Batalkan langganan</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          You'll keep access until the end of your billing period. Tell us what went wrong so we can
-          improve.
+          Anda tetap dapat menggunakan layanan hingga periode penagihan berakhir. Beri tahu kami apa
+          yang dapat kami tingkatkan.
         </p>
         <Textarea
-          placeholder="Reason (optional)"
+          placeholder="Alasan (opsional)"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
@@ -564,12 +578,12 @@ function CancelDialog({
             onCheckedChange={(v) => setImmediate(v === true)}
           />
           <Label htmlFor="cancel-immediate-portal" className="font-normal">
-            Cancel immediately instead of at period end
+            Batalkan sekarang, bukan pada akhir periode
           </Label>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Keep subscription
+            Pertahankan langganan
           </Button>
           <Button
             variant="destructive"
@@ -579,7 +593,7 @@ function CancelDialog({
             }}
             disabled={pending}
           >
-            Confirm cancellation
+            Konfirmasi pembatalan
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -600,11 +614,6 @@ function PlansGrid({
   plans: PlanShape[];
   onChanged: () => void;
 }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 2,
-  });
   const [interval, setInterval] = useState<"month" | "year">("month");
   const changeFn = useServerFn(changePlan);
   const changeMut = useMutation({
@@ -613,7 +622,7 @@ function PlansGrid({
         data: { organization_id: orgId, plan_code: v.code, at_period_end: v.atPeriodEnd },
       }),
     onSuccess: () => {
-      toast.success("Plan updated");
+      toast.success("Paket diperbarui");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -628,13 +637,13 @@ function PlansGrid({
             onClick={() => setInterval("month")}
             className={`px-4 py-1.5 rounded-control transition ${interval === "month" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
           >
-            Monthly
+            Bulanan
           </button>
           <button
             onClick={() => setInterval("year")}
             className={`px-4 py-1.5 rounded-control transition ${interval === "year" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
           >
-            Yearly · save 20%
+            Tahunan · hemat 20%
           </button>
         </div>
       </div>
@@ -651,20 +660,22 @@ function PlansGrid({
                   <div className="text-xs uppercase   text-muted-foreground">{p.tier}</div>
                   <div className="mt-1 font-medium text-lg">{p.name}</div>
                 </div>
-                {p.highlight && <Badge variant="secondary">Popular</Badge>}
+                {p.highlight && <Badge variant="secondary">Populer</Badge>}
               </div>
               <div className="mt-3 flex items-baseline gap-1">
                 <span className="font-display text-3xl font-semibold">
-                  {money(p.price_cents, p.currency)}
+                  <IdrEstimate cents={p.price_cents} currency={p.currency} />
                 </span>
-                <span className="text-sm text-muted-foreground">/ {p.interval}</span>
+                <span className="text-sm text-muted-foreground">
+                  / {p.interval === "year" ? "tahun" : "bulan"}
+                </span>
               </div>
               <div className="mt-4 flex flex-col gap-2">
                 <Button
                   disabled={isCurrent || changeMut.isPending}
                   onClick={() => changeMut.mutate({ code: p.code, atPeriodEnd: false })}
                 >
-                  {isCurrent ? "Current plan" : "Switch now"}
+                  {isCurrent ? "Paket saat ini" : "Ganti sekarang"}
                 </Button>
                 {!isCurrent && (
                   <Button
@@ -673,7 +684,7 @@ function PlansGrid({
                     onClick={() => changeMut.mutate({ code: p.code, atPeriodEnd: true })}
                     disabled={changeMut.isPending}
                   >
-                    At next renewal
+                    Pada perpanjangan berikutnya
                   </Button>
                 )}
               </div>
@@ -688,15 +699,10 @@ function PlansGrid({
 /* ------------------------------ Invoices -------------------------------- */
 
 function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 2,
-  });
   if (!invoices.length) {
     return (
       <div className="rounded-control border border-dashed p-8 text-center text-sm text-muted-foreground">
-        No invoices yet.
+        Belum ada faktur.
       </div>
     );
   }
@@ -705,10 +711,10 @@ function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
       <table className="w-full text-sm">
         <thead className="bg-muted/40 text-muted-foreground">
           <tr>
-            <th className="text-left px-4 py-2.5 font-medium">Invoice</th>
-            <th className="text-left px-4 py-2.5 font-medium">Date</th>
+            <th className="text-left px-4 py-2.5 font-medium">Faktur</th>
+            <th className="text-left px-4 py-2.5 font-medium">Tanggal</th>
             <th className="text-left px-4 py-2.5 font-medium">Status</th>
-            <th className="text-right px-4 py-2.5 font-medium">Amount</th>
+            <th className="text-right px-4 py-2.5 font-medium">Jumlah</th>
             <th className="px-4 py-2.5" />
           </tr>
         </thead>
@@ -728,11 +734,22 @@ function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
                   }
                   className="capitalize"
                 >
-                  {inv.status}
+                  {(
+                    {
+                      paid: "Lunas",
+                      open: "Terbuka",
+                      draft: "Draf",
+                      void: "Dibatalkan",
+                      overdue: "Terlambat",
+                    } as Record<string, string>
+                  )[inv.status] ?? inv.status}
                 </Badge>
               </td>
               <td className="px-4 py-3 text-right font-medium">
-                {money(Number(inv.total ?? inv.amount_due ?? 0), inv.currency)}
+                <IdrEstimate
+                  cents={Number(inv.total ?? inv.amount_due ?? 0)}
+                  currency={inv.currency}
+                />
               </td>
               <td className="px-4 py-3 text-right">
                 {inv.pdf_url ? (
@@ -773,7 +790,7 @@ function PaymentMethodsPanel({
     mutationFn: (id: string) =>
       defaultFn({ data: { organization_id: orgId, payment_method_id: id } }),
     onSuccess: () => {
-      toast.success("Default updated");
+      toast.success("Metode pembayaran utama diperbarui");
       onChanged();
     },
   });
@@ -781,7 +798,7 @@ function PaymentMethodsPanel({
     mutationFn: (id: string) =>
       removeFn({ data: { organization_id: orgId, payment_method_id: id } }),
     onSuccess: () => {
-      toast.success("Card removed");
+      toast.success("Kartu dihapus");
       onChanged();
     },
   });
@@ -790,7 +807,7 @@ function PaymentMethodsPanel({
     <div className="space-y-3">
       {methods.length === 0 ? (
         <div className="rounded-control border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No payment methods on file. You'll be prompted to add one when your trial ends.
+          Belum ada metode pembayaran. Anda akan diminta menambahkannya saat masa uji coba berakhir.
         </div>
       ) : (
         methods.map((m) => (
@@ -806,13 +823,13 @@ function PaymentMethodsPanel({
                 {m.brand ?? m.type} •••• {m.last4 ?? "----"}
                 {m.is_default && (
                   <Badge variant="secondary" className="gap-1">
-                    <Star className="w-3 h-3" /> Default
+                    <Star className="w-3 h-3" /> Utama
                   </Badge>
                 )}
               </div>
               <div className="text-xs text-muted-foreground">
                 {m.exp_month && m.exp_year
-                  ? `Expires ${String(m.exp_month).padStart(2, "0")}/${m.exp_year}`
+                  ? `Berlaku hingga ${String(m.exp_month).padStart(2, "0")}/${m.exp_year}`
                   : m.provider}
                 {m.status !== "active" && ` · ${m.status}`}
               </div>
@@ -825,7 +842,7 @@ function PaymentMethodsPanel({
                   onClick={() => defaultMut.mutate(m.id)}
                   disabled={defaultMut.isPending}
                 >
-                  Make default
+                  Jadikan utama
                 </Button>
               )}
               <Button
@@ -842,8 +859,8 @@ function PaymentMethodsPanel({
         ))
       )}
       <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-        <ShieldCheck className="w-3.5 h-3.5" /> Card details are stored securely with your payment
-        provider. We only keep the last 4 digits.
+        <ShieldCheck className="w-3.5 h-3.5" /> Detail kartu disimpan dengan aman oleh penyedia
+        pembayaran. Kami hanya menyimpan 4 digit terakhir.
       </p>
     </div>
   );
@@ -902,7 +919,7 @@ function BillingInfoForm({
         },
       }),
     onSuccess: () => {
-      toast.success("Billing info saved");
+      toast.success("Informasi penagihan disimpan");
       onChanged();
     },
     onError: (e) => toast.error((e as Error).message),
@@ -918,21 +935,21 @@ function BillingInfoForm({
     >
       <div>
         <h3 className="font-medium flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-accent" /> Contact & tax
+          <MapPin className="w-4 h-4 text-accent" /> Kontak & pajak
         </h3>
         <p className="text-xs text-muted-foreground mt-1">
-          Appears on invoices, receipts, and tax documents.
+          Informasi ini akan dicantumkan pada faktur, tanda terima, dan dokumen pajak.
         </p>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
-        <Field label="Company / billing name">
+        <Field label="Nama perusahaan / penagihan">
           <Input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Acme, Inc."
           />
         </Field>
-        <Field label="Billing email">
+        <Field label="Email penagihan">
           <Input
             type="email"
             value={form.email}
@@ -940,7 +957,7 @@ function BillingInfoForm({
             placeholder="finance@acme.com"
           />
         </Field>
-        <Field label="Tax / VAT ID" className="sm:col-span-2">
+        <Field label="Nomor pajak / PPN" className="sm:col-span-2">
           <Input
             value={form.tax_id}
             onChange={(e) => setForm({ ...form, tax_id: e.target.value })}
@@ -949,36 +966,36 @@ function BillingInfoForm({
         </Field>
       </div>
       <div className="pt-4 border-t border-border grid sm:grid-cols-2 gap-4">
-        <Field label="Address line 1" className="sm:col-span-2">
+        <Field label="Alamat baris 1" className="sm:col-span-2">
           <Input value={form.line1} onChange={(e) => setForm({ ...form, line1: e.target.value })} />
         </Field>
-        <Field label="Address line 2" className="sm:col-span-2">
+        <Field label="Alamat baris 2" className="sm:col-span-2">
           <Input value={form.line2} onChange={(e) => setForm({ ...form, line2: e.target.value })} />
         </Field>
-        <Field label="City">
+        <Field label="Kota">
           <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
         </Field>
-        <Field label="State / region">
+        <Field label="Provinsi / wilayah">
           <Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
         </Field>
-        <Field label="Postal code">
+        <Field label="Kode pos">
           <Input
             value={form.postal_code}
             onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
           />
         </Field>
-        <Field label="Country (ISO-2)">
+        <Field label="Negara (ISO-2)">
           <Input
             value={form.country}
             maxLength={2}
             onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
-            placeholder="US"
+            placeholder="ID"
           />
         </Field>
       </div>
       <div className="flex justify-end">
         <Button type="submit" disabled={mut.isPending}>
-          {mut.isPending ? "Saving" : "Save billing info"}
+          {mut.isPending ? "Menyimpan" : "Simpan informasi penagihan"}
         </Button>
       </div>
     </form>
@@ -1008,7 +1025,7 @@ function UsagePanel({ meters }: { meters: UsageRow[] }) {
   if (!meters.length) {
     return (
       <div className="rounded-control border border-dashed p-8 text-center text-sm text-muted-foreground">
-        Usage will appear here once your team starts sending messages.
+        Data penggunaan akan muncul setelah tim Anda mulai mengirim pesan.
       </div>
     );
   }
@@ -1023,8 +1040,8 @@ function UsagePanel({ meters }: { meters: UsageRow[] }) {
             <div className="flex items-baseline justify-between">
               <div className="font-medium">{m.label ?? m.key}</div>
               <div className={`text-sm ${near ? "text-destructive" : "text-muted-foreground"}`}>
-                {m.used.toLocaleString()}
-                {limit > 0 ? ` / ${limit.toLocaleString()}` : ""} {m.unit ?? ""}
+                {m.used.toLocaleString("id-ID")}
+                {limit > 0 ? ` / ${limit.toLocaleString("id-ID")}` : ""} {m.unit ?? ""}
               </div>
             </div>
             {limit > 0 && <Progress value={pct} className="mt-3 h-2" />}
@@ -1046,11 +1063,6 @@ function CouponCard({
   coupon: { code: string | null; applied_at: string | null } | undefined;
   onChanged: () => void;
 }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 2,
-  });
   const [code, setCode] = useState("");
   const validateFn = useServerFn(validateCoupon);
   const applyFn = useServerFn(applyCouponToSubscription);
@@ -1064,7 +1076,7 @@ function CouponCard({
   const applyMut = useMutation({
     mutationFn: () => applyFn({ data: { organization_id: orgId, code } }),
     onSuccess: () => {
-      toast.success("Coupon applied");
+      toast.success("Kupon diterapkan");
       setPreview(null);
       setCode("");
       onChanged();
@@ -1075,43 +1087,55 @@ function CouponCard({
   return (
     <div className="rounded-control border border-border bg-surface p-5">
       <h3 className="font-medium flex items-center gap-2">
-        <TicketPercent className="w-4 h-4 text-accent" /> Coupon
+        <TicketPercent className="w-4 h-4 text-accent" /> Kupon
       </h3>
       {coupon?.code ? (
         <p className="text-sm text-muted-foreground mt-2">
-          Active coupon: <span className="font-mono text-foreground">{coupon.code}</span>
-          {coupon.applied_at && ` · applied ${shortDate(coupon.applied_at)}`}
+          Kupon aktif: <span className="font-mono text-foreground">{coupon.code}</span>
+          {coupon.applied_at && ` · diterapkan ${shortDate(coupon.applied_at)}`}
         </p>
       ) : (
         <p className="text-sm text-muted-foreground mt-2">
-          Have a promo code? Redeem it for a discount on your next invoice.
+          Punya kode promo? Gunakan untuk mendapatkan potongan pada faktur berikutnya.
         </p>
       )}
       <div className="mt-3 flex gap-2">
         <Input
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="e.g. LAUNCH20"
+          placeholder="contoh: PROMO20"
         />
         <Button
           variant="outline"
           onClick={() => previewMut.mutate()}
           disabled={!code || previewMut.isPending}
         >
-          Check
+          Periksa
         </Button>
         <Button
           onClick={() => applyMut.mutate()}
           disabled={!code || applyMut.isPending || !preview?.ok}
         >
-          Apply
+          Terapkan
         </Button>
       </div>
       {preview && (
         <p className={`text-xs mt-2 ${preview.ok ? "text-accent" : "text-destructive"}`}>
-          {preview.ok
-            ? `${preview.coupon.name} — ${preview.coupon.discount_type === "percent" ? `${preview.coupon.percent_off}% off` : money(preview.coupon.amount_off_cents ?? 0, preview.coupon.currency)}`
-            : preview.reason}
+          {preview.ok ? (
+            <>
+              {preview.coupon.name} —{" "}
+              {preview.coupon.discount_type === "percent" ? (
+                `${preview.coupon.percent_off}% potongan`
+              ) : (
+                <IdrEstimate
+                  cents={preview.coupon.amount_off_cents ?? 0}
+                  currency={preview.coupon.currency}
+                />
+              )}
+            </>
+          ) : (
+            preview.reason
+          )}
         </p>
       )}
     </div>
@@ -1133,17 +1157,12 @@ function ReferralCard({
     | undefined;
   onChanged: () => void;
 }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 2,
-  });
   const [code, setCode] = useState("");
   const applyFn = useServerFn(applyReferralCredit);
   const mut = useMutation({
     mutationFn: () => applyFn({ data: { organization_id: orgId, referral_code: code } }),
     onSuccess: (r) => {
-      toast.success(`+${money(r.credit_cents)} credit added`);
+      toast.success("Kredit referal berhasil ditambahkan");
       setCode("");
       onChanged();
     },
@@ -1152,25 +1171,25 @@ function ReferralCard({
   return (
     <div className="rounded-control border border-border bg-surface p-5">
       <h3 className="font-medium flex items-center gap-2">
-        <Gift className="w-4 h-4 text-accent" /> Referral credits
+        <Gift className="w-4 h-4 text-accent" /> Kredit referal
       </h3>
       <div className="mt-2 flex items-baseline gap-2">
         <span className="font-display text-2xl font-semibold">
-          {money(referral?.credit_cents ?? 0)}
+          <IdrEstimate cents={referral?.credit_cents ?? 0} currency="USD" />
         </span>
-        <span className="text-xs text-muted-foreground">available credit</span>
+        <span className="text-xs text-muted-foreground">kredit tersedia</span>
       </div>
       <p className="text-xs text-muted-foreground mt-1">
-        Applied automatically to your next invoice. Redeemed {referral?.redemptions.length ?? 0}×.
+        Digunakan otomatis pada faktur berikutnya. Ditukarkan {referral?.redemptions.length ?? 0}×.
       </p>
       <div className="mt-3 flex gap-2">
         <Input
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="Referral code"
+          placeholder="Kode referal"
         />
         <Button onClick={() => mut.mutate()} disabled={!code || mut.isPending}>
-          Redeem
+          Tukarkan
         </Button>
       </div>
     </div>
@@ -1180,18 +1199,13 @@ function ReferralCard({
 /* --------------------------- Payment history --------------------------- */
 
 function PaymentHistoryCard({ payments }: { payments: PaymentRow[] }) {
-  const money = useCurrencyFormatter({
-    locale: "en-US",
-    fromCents: true,
-    maximumFractionDigits: 2,
-  });
   return (
     <div className="rounded-control border border-border bg-surface p-5">
       <h3 className="font-medium flex items-center gap-2">
-        <Receipt className="w-4 h-4 text-accent" /> Payment history
+        <Receipt className="w-4 h-4 text-accent" /> Riwayat pembayaran
       </h3>
       {payments.length === 0 ? (
-        <p className="text-sm text-muted-foreground mt-3">No payments recorded yet.</p>
+        <p className="text-sm text-muted-foreground mt-3">Belum ada pembayaran tercatat.</p>
       ) : (
         <ul className="mt-3 divide-y divide-border">
           {payments.slice(0, 8).map((p) => (
@@ -1201,7 +1215,7 @@ function PaymentHistoryCard({ payments }: { payments: PaymentRow[] }) {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="truncate">
-                  {money(p.amount, p.currency)} ·{" "}
+                  <IdrEstimate cents={p.amount} currency={p.currency} /> ·{" "}
                   <span className="capitalize text-muted-foreground">
                     {p.method?.replace(/_/g, " ")}
                   </span>
@@ -1221,7 +1235,12 @@ function PaymentHistoryCard({ payments }: { payments: PaymentRow[] }) {
                 }
                 className="capitalize"
               >
-                {p.status}
+                {(
+                  { completed: "Selesai", succeeded: "Berhasil", failed: "Gagal" } as Record<
+                    string,
+                    string
+                  >
+                )[p.status] ?? p.status}
               </Badge>
               {p.invoice_id && (
                 <a
