@@ -38,9 +38,10 @@ import {
 import { toast } from "sonner";
 import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 
 export const Route = createFileRoute("/_authenticated/livechat_/visitors/$visitorId")({
-  head: () => ({ meta: [{ title: "Visitor · Live Chat" }] }),
+  head: () => ({ meta: [{ title: "Pengunjung · Obrolan Langsung" }] }),
   component: VisitorDetailPage,
 });
 
@@ -118,13 +119,13 @@ function VisitorDetailPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <AppTopbar title="Visitor" subtitle="Complete visitor history and identification" />
+      <AppTopbar title="Pengunjung" subtitle="Riwayat lengkap dan identitas pengunjung" />
       <div className="flex-1 overflow-y-auto p-6">
         <div className="mb-4">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/livechat">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to visitors
+              Kembali ke daftar pengunjung
             </Link>
           </Button>
         </div>
@@ -168,66 +169,72 @@ function VisitorContent({
             </div>
             <div>
               <div className="text-base font-semibold">
-                {v.display_name ?? `Visitor ${v.visitor_key.slice(0, 6)}`}
+                {v.display_name ?? `Pengunjung ${v.visitor_key.slice(0, 6)}`}
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
-                {known ? <Badge>Known</Badge> : <Badge variant="secondary">Anonymous</Badge>}
-                {returning && <Badge variant="secondary">Returning</Badge>}
+                {known ? <Badge>Dikenal</Badge> : <Badge variant="secondary">Anonim</Badge>}
+                {returning && <Badge variant="secondary">Kembali</Badge>}
               </div>
             </div>
           </div>
 
           <div className="mt-4 space-y-2 text-sm">
             <InfoRow icon={<Mail className="h-4 w-4" />} label="Email" value={v.email} />
-            <InfoRow icon={<Phone className="h-4 w-4" />} label="Phone" value={v.phone} />
+            <InfoRow icon={<Phone className="h-4 w-4" />} label="Telepon" value={v.phone} />
             <InfoRow
               icon={<MapPin className="h-4 w-4" />}
-              label="Location"
+              label="Lokasi"
               value={[v.city, v.region, v.country].filter(Boolean).join(", ") || null}
             />
-            <InfoRow icon={<Clock className="h-4 w-4" />} label="Timezone" value={v.timezone} />
-            <InfoRow icon={<Languages className="h-4 w-4" />} label="Language" value={v.language} />
+            <InfoRow icon={<Clock className="h-4 w-4" />} label="Zona waktu" value={v.timezone} />
+            <InfoRow icon={<Languages className="h-4 w-4" />} label="Bahasa" value={v.language} />
             <InfoRow
               icon={<Monitor className="h-4 w-4" />}
-              label="Device"
+              label="Perangkat"
               value={[v.browser, v.os, v.device].filter(Boolean).join(" · ") || null}
             />
             <InfoRow
               icon={<Globe className="h-4 w-4" />}
-              label="IP"
+              label="Alamat IP"
               value={v.ip_address}
               monospace
             />
             <InfoRow
               icon={<Link2 className="h-4 w-4" />}
-              label="Visitor key"
+              label="Kunci pengunjung"
               value={v.visitor_key}
               monospace
             />
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 text-sm">
-            <Stat label="Visits" value={v.visits_count} />
-            <Stat label="Page views" value={v.page_views} />
+            <Stat label="Kunjungan" value={v.visits_count} />
+            <Stat label="Tampilan halaman" value={v.page_views} />
             <Stat
-              label="First seen"
-              value={formatDistanceToNow(new Date(v.first_seen_at), { addSuffix: true })}
+              label="Pertama terlihat"
+              value={formatDistanceToNow(new Date(v.first_seen_at), {
+                addSuffix: true,
+                locale: idLocale,
+              })}
             />
             <Stat
-              label="Last seen"
-              value={formatDistanceToNow(new Date(v.last_seen_at), { addSuffix: true })}
+              label="Terakhir terlihat"
+              value={formatDistanceToNow(new Date(v.last_seen_at), {
+                addSuffix: true,
+                locale: idLocale,
+              })}
             />
           </div>
         </div>
 
         {/* Acquisition */}
         <div className="rounded-control border border-border p-5">
-          <h3 className="text-sm font-semibold">Acquisition</h3>
+          <h3 className="text-sm font-semibold">Akuisisi</h3>
           <div className="mt-3 space-y-2 text-sm">
-            <InfoRow label="First referrer" value={v.first_referrer} />
-            <InfoRow label="First page" value={v.first_page} />
-            <InfoRow label="Last referrer" value={v.last_referrer} />
-            <InfoRow label="Last page" value={v.last_page} />
+            <InfoRow label="Perujuk pertama" value={v.first_referrer} />
+            <InfoRow label="Halaman pertama" value={v.first_page} />
+            <InfoRow label="Perujuk terakhir" value={v.last_referrer} />
+            <InfoRow label="Halaman terakhir" value={v.last_page} />
             <InfoRow label="utm_source" value={v.utm_source} />
             <InfoRow label="utm_medium" value={v.utm_medium} />
             <InfoRow label="utm_campaign" value={v.utm_campaign} />
@@ -238,7 +245,7 @@ function VisitorContent({
 
         {/* Contact link / merge */}
         <div className="rounded-control border border-border p-5">
-          <h3 className="text-sm font-semibold">CRM contact</h3>
+          <h3 className="text-sm font-semibold">Kontak CRM</h3>
           {contact ? (
             <div className="mt-3 text-sm">
               <div className="font-medium">{contact.name ?? contact.email ?? contact.phone}</div>
@@ -246,13 +253,13 @@ function VisitorContent({
                 {contact.email} {contact.phone && `· ${contact.phone}`}
               </div>
               <Button size="sm" variant="outline" className="mt-3" asChild>
-                <Link to="/contacts">Open in CRM</Link>
+                <Link to="/contacts">Buka di CRM</Link>
               </Button>
             </div>
           ) : (
             <div className="mt-3 space-y-3 text-sm">
               <p className="text-muted-foreground">
-                This visitor is not linked to a CRM contact yet.
+                Pengunjung ini belum terhubung dengan kontak CRM.
               </p>
               <MergeDialog visitorId={v.id} workspaceId={workspaceId} />
             </div>
@@ -265,13 +272,13 @@ function VisitorContent({
         <div className="rounded-control border border-border p-5">
           <div className="mb-3 flex items-center gap-2">
             <Activity className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">Chat sessions</h3>
+            <h3 className="text-sm font-semibold">Sesi obrolan</h3>
             <Badge variant="secondary" className="ml-2">
               {sessions.length}
             </Badge>
           </div>
           {sessions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No chat sessions yet.</p>
+            <p className="text-sm text-muted-foreground">Belum ada sesi obrolan.</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {sessions.map((s) => (
@@ -299,13 +306,13 @@ function VisitorContent({
         <div className="rounded-control border border-border p-5">
           <div className="mb-3 flex items-center gap-2">
             <FileText className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">Activity timeline</h3>
+            <h3 className="text-sm font-semibold">Linimasa aktivitas</h3>
             <Badge variant="secondary" className="ml-2">
               {events.length}
             </Badge>
           </div>
           {events.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+            <p className="text-sm text-muted-foreground">Belum ada aktivitas yang tercatat.</p>
           ) : (
             <ol className="relative space-y-4 border-l border-border pl-6">
               {events.map((e) => (
@@ -319,7 +326,10 @@ function VisitorContent({
                         {e.event_name ?? e.event_type.replace(/_/g, " ")}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(e.created_at), { addSuffix: true })}
+                        {formatDistanceToNow(new Date(e.created_at), {
+                          addSuffix: true,
+                          locale: idLocale,
+                        })}
                       </span>
                     </div>
                     {e.url && (
@@ -327,7 +337,7 @@ function VisitorContent({
                     )}
                     {e.referrer && (
                       <div className="mt-0.5 truncate text-sm text-muted-foreground">
-                        from {e.referrer}
+                        dari {e.referrer}
                       </div>
                     )}
                   </div>
@@ -387,7 +397,7 @@ function MergeDialog({ visitorId, workspaceId }: { visitorId: string; workspaceI
     mutationFn: (contactId: string) =>
       mergeVisitorWithContact({ data: { visitorId, workspaceId, contactId } }),
     onSuccess: () => {
-      toast.success("Visitor merged with contact");
+      toast.success("Pengunjung berhasil digabungkan dengan kontak");
       qc.invalidateQueries({ queryKey: ["visitor", visitorId] });
       setOpen(false);
     },
@@ -399,19 +409,19 @@ function MergeDialog({ visitorId, workspaceId }: { visitorId: string; workspaceI
       <DialogTrigger asChild>
         <Button size="sm" variant="outline">
           <Link2 className="mr-2 h-4 w-4" />
-          Merge with contact
+          Gabungkan dengan kontak
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Merge visitor with CRM contact</DialogTitle>
+          <DialogTitle>Gabungkan pengunjung dengan kontak CRM</DialogTitle>
         </DialogHeader>
         <div className="relative">
           <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, email or phone"
+            placeholder="Cari berdasarkan nama, email, atau telepon"
             className="pl-8"
           />
         </div>
@@ -420,7 +430,9 @@ function MergeDialog({ visitorId, workspaceId }: { visitorId: string; workspaceI
             <Loader2 className="mx-auto my-4 h-5 w-5 animate-spin text-muted-foreground" />
           )}
           {(results.data ?? []).length === 0 && !results.isLoading && (
-            <p className="py-6 text-center text-sm text-muted-foreground">No contacts found.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Kontak tidak ditemukan.
+            </p>
           )}
           {((results.data ?? []) as ContactRow[]).map((c) => (
             <button
@@ -435,7 +447,7 @@ function MergeDialog({ visitorId, workspaceId }: { visitorId: string; workspaceI
                   {[c.email, c.phone].filter(Boolean).join(" · ")}
                 </div>
               </div>
-              <Badge variant="secondary">Merge</Badge>
+              <Badge variant="secondary">Gabungkan</Badge>
             </button>
           ))}
         </div>

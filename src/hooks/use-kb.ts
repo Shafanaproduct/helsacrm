@@ -66,8 +66,8 @@ export interface ImportKbInput {
   filename: string;
   title?: string;
   categoryId?: string | null;
-  extractedText: string;
-  sourceType: "pdf" | "docx" | "markdown" | "txt" | "csv";
+  extractedText?: string;
+  sourceType: "pdf" | "docx" | "markdown" | "txt" | "csv" | "image";
 }
 
 export function useKbCategories(workspaceId: string | undefined) {

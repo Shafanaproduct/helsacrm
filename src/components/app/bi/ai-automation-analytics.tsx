@@ -181,17 +181,18 @@ export function AiAutomationAnalytics({ workspaceId }: { workspaceId: string }) 
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="text-lg font-semibold">AI & Automation analytics</h2>
+          <h2 className="text-lg font-semibold">Analitik AI & Otomatisasi</h2>
           <p className="text-sm text-muted-foreground">
-            AI requests, token usage, costs, workflow executions and productivity savings.
-            {data.compareRange ? " Compared with previous period." : ""}
+            Permintaan AI, penggunaan token, biaya, eksekusi alur kerja, dan penghematan
+            produktivitas.
+            {data.compareRange ? " Dibandingkan dengan periode sebelumnya." : ""}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <Switch id="cmp" checked={compare} onCheckedChange={setCompare} />
             <Label htmlFor="cmp" className="text-sm">
-              Compare vs previous
+              Bandingkan dengan periode sebelumnya
             </Label>
           </div>
           <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
@@ -199,13 +200,13 @@ export function AiAutomationAnalytics({ workspaceId }: { workspaceId: string }) 
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="7">Last 7 days</SelectItem>
-              <SelectItem value="14">Last 14 days</SelectItem>
-              <SelectItem value="30">Last 30 days</SelectItem>
-              <SelectItem value="60">Last 60 days</SelectItem>
-              <SelectItem value="90">Last 90 days</SelectItem>
-              <SelectItem value="180">Last 6 months</SelectItem>
-              <SelectItem value="365">Last 12 months</SelectItem>
+              <SelectItem value="7">7 hari terakhir</SelectItem>
+              <SelectItem value="14">14 hari terakhir</SelectItem>
+              <SelectItem value="30">30 hari terakhir</SelectItem>
+              <SelectItem value="60">60 hari terakhir</SelectItem>
+              <SelectItem value="90">90 hari terakhir</SelectItem>
+              <SelectItem value="180">6 bulan terakhir</SelectItem>
+              <SelectItem value="365">12 bulan terakhir</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -217,10 +218,10 @@ export function AiAutomationAnalytics({ workspaceId }: { workspaceId: string }) 
             <Sparkles className="h-4 w-4 " /> AI
           </TabsTrigger>
           <TabsTrigger value="workflow">
-            <Workflow className="h-4 w-4 " /> Automation
+            <Workflow className="h-4 w-4 " /> Otomatisasi
           </TabsTrigger>
           <TabsTrigger value="savings">
-            <Timer className="h-4 w-4 " /> Savings
+            <Timer className="h-4 w-4 " /> Penghematan
           </TabsTrigger>
         </TabsList>
 

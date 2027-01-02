@@ -98,6 +98,8 @@ interface Props {
   };
 }
 
+type FeedbackStep = "idle" | "csat" | "nps" | "ces" | "review" | "done";
+
 const STORAGE_PREFIX = "wacrm.widget.";
 const OUTBOX_PREFIX = "wacrm.widget.outbox.";
 const EMOJIS = [
@@ -331,9 +333,18 @@ export function LiveChatWidget({
   const [isDragging, setIsDragging] = useState(false);
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const [rating, setRating] = useState<number | null>(null);
-  const [ratingSubmitted, setRatingSubmitted] = useState(false);
+  const [savedRating, setSavedRating] = useState<number | null>(null);
+  const [npsScore, setNpsScore] = useState<number | null>(null);
+  const [savedNpsScore, setSavedNpsScore] = useState<number | null>(null);
+  const [cesScore, setCesScore] = useState<number | null>(null);
   const [ratingComment, setRatingComment] = useState("");
-  const [ratingOpen, setRatingOpen] = useState(false);
+  const [feedbackStep, setFeedbackStep] = useState<FeedbackStep>("idle");
+  const [feedbackSession, setFeedbackSession] = useState<{
+    sessionId: string;
+    visitorToken: string;
+  } | null>(null);
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [googleReviewEligible, setGoogleReviewEligible] = useState(false);
   // Pre-chat identity (required before a session can start)
   const [visitor, setVisitor] = useState<VisitorIdentity>(
@@ -786,9 +797,7 @@ export function LiveChatWidget({
     void sendMessage(failed.content, failed.attachments ?? []);
   }, [messages, sendMessage]);
 
-  const resetConversation = useCallback(() => {
-    startFreshRef.current = true;
-    freshFromRef.current = session;
+  const clearConversation = useCallback(() => {
     writeSession(chatbotId, null);
     writeOutbox(chatbotId, []);
     setSession(null);
@@ -805,14 +814,186 @@ export function LiveChatWidget({
     setErrorMsg(null);
     setPendingAttachments([]);
     setRating(null);
-    setRatingSubmitted(false);
+    setSavedRating(null);
+    setNpsScore(null);
+    setSavedNpsScore(null);
+    setCesScore(null);
     setRatingComment("");
-    setRatingOpen(false);
+    setFeedbackStep("idle");
+    setFeedbackSession(null);
+    setFeedbackSaving(false);
+    setFeedbackError(null);
     setGoogleReviewEligible(false);
     setStatus("idle");
     setIdentified(isValidVisitor(readVisitor(chatbotId)));
     inputRef.current?.focus();
-  }, [bot?.welcomeMessage, chatbotId, session]);
+  }, [bot?.welcomeMessage, chatbotId]);
+
+  const beginFeedback = useCallback(async () => {
+    if (feedbackStep !== "idle") return;
+    if (!session || !messages.some((message) => message.role === "user")) {
+      if (session) {
+        startFreshRef.current = true;
+        freshFromRef.current = session;
+      }
+      clearConversation();
+      return;
+    }
+
+    setFeedbackSaving(true);
+    setFeedbackError(null);
+    try {
+      const response = await fetch("/api/public/widget/end", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: session.sessionId,
+          visitorToken: session.visitorToken,
+        }),
+      });
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(detail.error || `Could not end chat (${response.status})`);
+      }
+
+      freshFromRef.current = session;
+      startFreshRef.current = true;
+      writeSession(chatbotId, null);
+      setSession(null);
+      setFeedbackSession(session);
+      setRating(null);
+      setSavedRating(null);
+      setNpsScore(null);
+      setSavedNpsScore(null);
+      setCesScore(null);
+      setRatingComment("");
+      setGoogleReviewEligible(false);
+      setFeedbackStep("csat");
+    } catch (error) {
+      setFeedbackError(error instanceof Error ? error.message : "Could not end chat");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  }, [chatbotId, clearConversation, feedbackStep, messages, session]);
+
+  const saveFeedbackScore = useCallback(
+    async (score: {
+      rating?: number;
+      nps_score?: number;
+      ces_score?: number;
+      comment?: string;
+    }) => {
+      if (!feedbackSession) throw new Error("Chat session is no longer available");
+      const response = await fetch("/api/public/widget/rate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: feedbackSession.sessionId,
+          visitorToken: feedbackSession.visitorToken,
+          ...score,
+        }),
+      });
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(detail.error || `Could not save feedback (${response.status})`);
+      }
+    },
+    [feedbackSession],
+  );
+
+  const finishFeedback = useCallback(() => {
+    const recentlyShown = widgetId ? wasGoogleReviewRecentlyShown(widgetId) : false;
+    const eligible = isGoogleReviewEligible(
+      googleReview,
+      savedRating ?? 0,
+      recentlyShown,
+      savedNpsScore,
+    );
+    setGoogleReviewEligible(eligible);
+    if (eligible && widgetId && feedbackSession) {
+      markGoogleReviewShown(widgetId);
+      void fetch("/api/public/widget/beacon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          widgetId,
+          event: "google_review_shown",
+          sessionId: feedbackSession.sessionId,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    }
+    setFeedbackStep(eligible ? "review" : "done");
+  }, [feedbackSession, googleReview, savedNpsScore, savedRating, widgetId]);
+
+  const advanceFeedback = useCallback(async () => {
+    setFeedbackSaving(true);
+    setFeedbackError(null);
+    try {
+      if (feedbackStep === "csat") {
+        if (rating === null) return;
+        await saveFeedbackScore({ rating, comment: ratingComment.trim() || undefined });
+        setSavedRating(rating);
+        if (widgetId && feedbackSession) {
+          void fetch("/api/public/widget/beacon", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              widgetId,
+              event: "rating",
+              sessionId: feedbackSession.sessionId,
+              rating,
+              metadata: { rating, comment: ratingComment.trim() || null },
+            }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+        setFeedbackStep("nps");
+      } else if (feedbackStep === "nps") {
+        if (npsScore === null) return;
+        await saveFeedbackScore({ nps_score: npsScore });
+        setSavedNpsScore(npsScore);
+        setFeedbackStep("ces");
+      } else if (feedbackStep === "ces") {
+        if (cesScore === null) return;
+        await saveFeedbackScore({ ces_score: cesScore });
+        finishFeedback();
+      }
+    } catch (error) {
+      setFeedbackError(error instanceof Error ? error.message : "Could not save feedback");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  }, [
+    cesScore,
+    feedbackSession,
+    feedbackStep,
+    finishFeedback,
+    npsScore,
+    rating,
+    ratingComment,
+    saveFeedbackScore,
+    widgetId,
+  ]);
+
+  const skipFeedbackStep = useCallback(() => {
+    setFeedbackError(null);
+    if (feedbackStep === "csat") {
+      setRating(null);
+      setRatingComment("");
+      setFeedbackStep("nps");
+    } else if (feedbackStep === "nps") {
+      setNpsScore(null);
+      setFeedbackStep("ces");
+    } else if (feedbackStep === "ces") {
+      setCesScore(null);
+      finishFeedback();
+    }
+  }, [feedbackStep, finishFeedback]);
+
+  const finishAndStartNew = useCallback(() => {
+    clearConversation();
+  }, [clearConversation]);
 
   const submitPreChat = useCallback(
     (e: React.FormEvent) => {
@@ -990,68 +1171,12 @@ export function LiveChatWidget({
     [],
   );
 
-  // ---------- Rating ----------
-  const submitRating = useCallback(
-    async (score: number, comment?: string) => {
-      if (!session) {
-        setRatingSubmitted(true);
-        return;
-      }
-      try {
-        await fetch("/api/public/widget/rate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sessionId: session.sessionId,
-            visitorToken: session.visitorToken,
-            rating: score,
-            comment,
-          }),
-        });
-        if (widgetId) {
-          void fetch("/api/public/widget/beacon", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              widgetId,
-              event: "rating",
-              sessionId: session.sessionId,
-              rating: score,
-              metadata: { rating: score, comment: comment ?? null },
-            }),
-            keepalive: true,
-          }).catch(() => {});
-        }
-      } catch {
-        /* ignore */
-      }
-      setRatingSubmitted(true);
-      const recentlyShown = widgetId ? wasGoogleReviewRecentlyShown(widgetId) : false;
-      if (isGoogleReviewEligible(googleReview, score, recentlyShown)) {
-        setGoogleReviewEligible(true);
-        if (widgetId) {
-          markGoogleReviewShown(widgetId);
-          void fetch("/api/public/widget/beacon", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              widgetId,
-              event: "google_review_shown",
-              sessionId: session.sessionId,
-            }),
-            keepalive: true,
-          }).catch(() => {});
-        }
-      }
-    },
-    [session, googleReview, widgetId],
-  );
-
   const busy = status === "sending" || status === "typing";
   const canSend =
     (draft.trim().length > 0 || pendingAttachments.length > 0) &&
     status !== "sending" &&
-    !uploading;
+    !uploading &&
+    feedbackStep === "idle";
   const quickReplies = bot?.quickReplies?.length
     ? bot.quickReplies
     : messages.length <= 1
@@ -1097,10 +1222,10 @@ export function LiveChatWidget({
           </div>
         </div>
         <div className="flex items-center gap-1">
-          {messages.some((m) => m.role === "user") && !ratingSubmitted && (
+          {messages.some((m) => m.role === "user") && feedbackStep === "idle" && (
             <button
               type="button"
-              onClick={() => setRatingOpen(true)}
+              onClick={() => void beginFeedback()}
               aria-label="Rate this chat"
               className="grid h-8 w-8 place-items-center rounded-full text-white/90 transition hover:bg-white/10"
               title="Rate this chat"
@@ -1135,8 +1260,9 @@ export function LiveChatWidget({
           )}
           <button
             type="button"
-            onClick={resetConversation}
+            onClick={() => void beginFeedback()}
             aria-label="Start new conversation"
+            disabled={feedbackSaving}
             className="grid h-8 w-8 place-items-center rounded-full text-white/90 transition hover:bg-white/10"
             title="New conversation"
           >
@@ -1610,10 +1736,11 @@ export function LiveChatWidget({
         <div className="flex items-center justify-between gap-2 border-y border-border bg-muted/30 px-3 py-1.5 text-[11px] text-muted-foreground">
           <button
             type="button"
-            onClick={resetConversation}
+            onClick={() => void beginFeedback()}
+            disabled={feedbackSaving}
             className="rounded px-1 hover:text-foreground hover:underline"
           >
-            New conversation
+            Akhiri percakapan
           </button>
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate">Powered by {brandName}</span>
@@ -1636,79 +1763,126 @@ export function LiveChatWidget({
           </div>
         </div>
 
-        {/* Rating modal */}
-        {ratingOpen && !ratingSubmitted && (
+        {feedbackStep !== "idle" && (
           <div
             className="absolute inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center"
-            onClick={() => setRatingOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="widget-feedback-title"
           >
-            <div
-              className="w-full rounded-t-2xl bg-background p-5 sm:max-w-sm sm:rounded-control"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold">How was this chat?</h3>
+            <div className="w-full rounded-t-2xl bg-background p-5 sm:max-w-md sm:rounded-control">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    {feedbackStep === "csat"
+                      ? "Tahap 1 dari 3 · CSAT"
+                      : feedbackStep === "nps"
+                        ? "Tahap 2 dari 3 · NPS"
+                        : feedbackStep === "ces"
+                          ? "Tahap 3 dari 3 · CES"
+                          : "Umpan balik"}
+                  </p>
+                  <h3 id="widget-feedback-title" className="text-base font-semibold">
+                    {feedbackStep === "csat"
+                      ? "Seberapa puas Anda dengan bantuan kami?"
+                      : feedbackStep === "nps"
+                        ? "Seberapa mungkin Anda merekomendasikan kami?"
+                        : feedbackStep === "ces"
+                          ? "Seberapa mudah masalah Anda diselesaikan?"
+                          : feedbackStep === "review" && googleReview
+                            ? googleReview.promptText
+                            : "Terima kasih atas masukan Anda"}
+                  </h3>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setRatingOpen(false)}
+                  onClick={finishFeedback}
+                  aria-label="Lewati semua survei"
+                  disabled={feedbackSaving}
                   className="rounded-full p-1 hover:bg-muted"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="mt-4 flex justify-center gap-2">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setRating(n)}
-                    aria-label={`${n} star`}
-                    className="rounded-full p-1 transition"
-                  >
-                    <Star
-                      className={`h-8 w-8 ${rating && n <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`}
-                    />
-                  </button>
-                ))}
-              </div>
-              <label htmlFor="wacrm-rating-comment" className="sr-only">
-                Additional feedback
-              </label>
-              <textarea
-                id="wacrm-rating-comment"
-                placeholder="Tell us more (optional)"
-                rows={3}
-                value={ratingComment}
-                onChange={(e) => setRatingComment(e.target.value)}
-                className="mt-4 w-full resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus-visible:border-foreground/30"
-              />
-              <button
-                type="button"
-                disabled={!rating}
-                onClick={() => {
-                  if (!rating) return;
-                  void submitRating(rating, ratingComment.trim() || undefined);
-                  setRatingOpen(false);
-                }}
-                className="mt-4 w-full rounded-control py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
-                style={{ backgroundColor: accent }}
-              >
-                Submit rating
-              </button>
-            </div>
-          </div>
-        )}
 
-        {ratingSubmitted && (
-          <div className="border-t border-border bg-emerald-50 px-4 py-3 text-center text-xs text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-            {googleReviewEligible && googleReview ? (
-              <div className="flex flex-col gap-2">
-                <span>{googleReview.promptText}</span>
+              {feedbackStep === "csat" && (
+                <>
+                  <div className="mt-4 flex justify-center gap-2">
+                    {[1, 2, 3, 4, 5].map((score) => (
+                      <button
+                        key={score}
+                        type="button"
+                        onClick={() => setRating(score)}
+                        aria-label={`CSAT ${score}`}
+                        aria-pressed={rating === score}
+                        className="rounded-full p-1 transition"
+                      >
+                        <Star
+                          className={`h-8 w-8 ${rating !== null && score <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  <label htmlFor="wacrm-rating-comment" className="sr-only">
+                    Komentar tambahan
+                  </label>
+                  <textarea
+                    id="wacrm-rating-comment"
+                    placeholder="Komentar tambahan (opsional)"
+                    rows={2}
+                    value={ratingComment}
+                    onChange={(event) => setRatingComment(event.target.value)}
+                    className="mt-3 w-full resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus-visible:border-foreground/30"
+                  />
+                </>
+              )}
+
+              {feedbackStep === "nps" && (
+                <div className="mt-4">
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {Array.from({ length: 11 }, (_, score) => (
+                      <button
+                        key={score}
+                        type="button"
+                        onClick={() => setNpsScore(score)}
+                        aria-label={`NPS ${score}`}
+                        aria-pressed={npsScore === score}
+                        className={`h-9 rounded border text-sm ${npsScore === score ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                      >
+                        {score}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                    <span>Tidak mungkin</span>
+                    <span>Sangat mungkin</span>
+                  </div>
+                </div>
+              )}
+
+              {feedbackStep === "ces" && (
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {Array.from({ length: 7 }, (_, index) => index + 1).map((score) => (
+                    <button
+                      key={score}
+                      type="button"
+                      onClick={() => setCesScore(score)}
+                      aria-label={`CES ${score}`}
+                      aria-pressed={cesScore === score}
+                      className={`h-10 w-10 rounded border text-sm ${cesScore === score ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                    >
+                      {score}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {feedbackStep === "review" && googleReviewEligible && googleReview && (
                 <a
                   href={googleReview.url ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mx-auto rounded-control px-4 py-2 text-sm font-semibold text-white no-underline"
+                  className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-control px-4 text-sm font-semibold text-white no-underline"
                   style={{ backgroundColor: accent }}
                   onClick={() => {
                     if (!widgetId) return;
@@ -1718,7 +1892,7 @@ export function LiveChatWidget({
                       body: JSON.stringify({
                         widgetId,
                         event: "google_review_clicked",
-                        sessionId: session?.sessionId,
+                        sessionId: feedbackSession?.sessionId,
                       }),
                       keepalive: true,
                     }).catch(() => {});
@@ -1726,10 +1900,56 @@ export function LiveChatWidget({
                 >
                   {googleReview.buttonText}
                 </a>
+              )}
+
+              {feedbackError && (
+                <p role="alert" className="mt-3 text-sm text-destructive">
+                  {feedbackError}
+                </p>
+              )}
+
+              <div className="mt-4 flex gap-2">
+                {["csat", "nps", "ces"].includes(feedbackStep) ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={skipFeedbackStep}
+                      disabled={feedbackSaving}
+                      className="h-10 flex-1 rounded-control border border-border text-sm"
+                    >
+                      Lewati tahap
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void advanceFeedback()}
+                      disabled={
+                        feedbackSaving ||
+                        (feedbackStep === "csat" && rating === null) ||
+                        (feedbackStep === "nps" && npsScore === null) ||
+                        (feedbackStep === "ces" && cesScore === null)
+                      }
+                      className="h-10 flex-1 rounded-control text-sm font-semibold text-white disabled:opacity-50"
+                      style={{ backgroundColor: accent }}
+                    >
+                      {feedbackSaving
+                        ? "Menyimpan..."
+                        : feedbackStep === "ces"
+                          ? "Selesai"
+                          : "Lanjutkan"}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={finishAndStartNew}
+                    className="h-10 w-full rounded-control text-sm font-semibold text-white"
+                    style={{ backgroundColor: accent }}
+                  >
+                    Mulai percakapan baru
+                  </button>
+                )}
               </div>
-            ) : (
-              <span>Thanks for your feedback! ⭐</span>
-            )}
+            </div>
           </div>
         )}
       </div>

@@ -41,6 +41,28 @@ describe("runModelFallback", () => {
     });
   });
 
+  it("tries an alternate model when the configured model is no longer available", async () => {
+    const call = vi.fn(async (model: string) => {
+      if (model === "retired-model") {
+        throw new AIError("not_found", "model not found");
+      }
+      return { model };
+    });
+
+    await expect(
+      runModelFallback(
+        ["retired-model", "available-model"],
+        {
+          deadline: Date.now() + CHAT_TOTAL_TIMEOUT_MS,
+          attemptTimeoutMs: CHAT_MODEL_ATTEMPT_TIMEOUT_MS,
+        },
+        call,
+      ),
+    ).resolves.toEqual({ model: "available-model" });
+
+    expect(call.mock.calls.map(([model]) => model)).toEqual(["retired-model", "available-model"]);
+  });
+
   it("does not retry non-retryable provider errors", async () => {
     const call = vi.fn().mockRejectedValue(new AIError("auth", "invalid credentials"));
 

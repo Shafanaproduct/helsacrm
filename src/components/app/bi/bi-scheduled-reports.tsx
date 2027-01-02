@@ -33,12 +33,12 @@ const FREQUENCY_TO_CRON: Record<Exclude<Frequency, "custom">, string> = {
 };
 
 const FREQUENCY_LABELS: Record<Frequency, string> = {
-  daily: "Daily · 08:00",
-  weekly: "Weekly · Monday 08:00",
-  monthly: "Monthly · 1st, 08:00",
-  quarterly: "Quarterly · Jan/Apr/Jul/Oct",
-  yearly: "Yearly · Jan 1",
-  custom: "Custom cron",
+  daily: "Harian · 08.00",
+  weekly: "Mingguan · Senin 08.00",
+  monthly: "Bulanan · Tanggal 1, 08.00",
+  quarterly: "Triwulanan · Jan/Apr/Jul/Okt",
+  yearly: "Tahunan · 1 Januari",
+  custom: "Cron khusus",
 };
 
 function cronToFrequency(cron: string): Frequency {
@@ -136,9 +136,9 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
     return (
       <div className="rounded-control border border-border bg-surface p-8 text-center">
         <Lock className="h-8 w-8 mx-auto text-muted-foreground mb-3" />
-        <p className="font-medium">Scheduled reports are managed by admins</p>
+        <p className="font-medium">Laporan terjadwal dikelola oleh administrator</p>
         <p className="text-sm text-muted-foreground mt-1">
-          Ask your workspace owner or admin to schedule reports on your behalf.
+          Hubungi pemilik atau administrator ruang kerja untuk menjadwalkan laporan bagi Anda.
         </p>
       </div>
     );
@@ -149,13 +149,13 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />
-          <h3 className="font-display font-semibold">Scheduled Reports</h3>
+          <h3 className="font-display font-semibold">Laporan Terjadwal</h3>
         </div>
         <button
           onClick={() => setShowForm((s) => !s)}
           className="inline-flex items-center gap-1 text-sm rounded-control bg-primary text-primary-foreground px-3 py-1.5 hover:opacity-90"
         >
-          <Plus className="h-4 w-4" /> Schedule
+          <Plus className="h-4 w-4" /> Jadwalkan
         </button>
       </div>
 
@@ -165,7 +165,7 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Schedule name"
+              placeholder="Nama jadwal"
               className="rounded-control border border-border bg-background px-3 py-2 text-sm md:col-span-2"
             />
             <select
@@ -173,7 +173,7 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
               onChange={(e) => setReportId(e.target.value)}
               className="rounded-control border border-border bg-background px-3 py-2 text-sm"
             >
-              {reports.length === 0 && <option value="">— No reports —</option>}
+              {reports.length === 0 && <option value="">— Tidak ada laporan —</option>}
               {reports.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
@@ -196,7 +196,7 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
             <input
               value={customCron}
               onChange={(e) => setCustomCron(e.target.value)}
-              placeholder="Cron expression e.g. 0 9 * * 1-5"
+              placeholder="Ekspresi cron, mis. 0 9 * * 1-5"
               className="w-full rounded-control border border-border bg-background px-3 py-2 text-sm font-mono"
             />
           )}
@@ -231,7 +231,7 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
             <input
               value={recipients}
               onChange={(e) => setRecipients(e.target.value)}
-              placeholder="Recipients (comma-separated emails)"
+              placeholder="Penerima (surel dipisahkan koma)"
               className="w-full rounded-control border border-border bg-background px-3 py-2 text-sm"
             />
           )}
@@ -239,13 +239,13 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
             <input
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
-              placeholder="WhatsApp numbers (comma-separated, E.164)"
+              placeholder="Nomor WhatsApp (dipisahkan koma, format E.164)"
               className="w-full rounded-control border border-border bg-background px-3 py-2 text-sm"
             />
           )}
           {delivery === "download" && (
             <p className="text-xs text-muted-foreground">
-              Reports will be generated and available in the Download Center. No external delivery.
+              Laporan akan dibuat dan tersedia di Pusat Unduhan. Tanpa pengiriman eksternal.
             </p>
           )}
           <div className="flex justify-end">
@@ -254,7 +254,7 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
               onClick={() => createMut.mutate()}
               className="rounded-control bg-primary text-primary-foreground px-4 py-2 text-sm disabled:opacity-50"
             >
-              Save schedule
+              Simpan jadwal
             </button>
           </div>
         </div>
@@ -285,12 +285,12 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
                   {s.delivery !== "download" && (
                     <>
                       <span>·</span>
-                      <span>{count} recipient(s)</span>
+                      <span>{count} penerima</span>
                     </>
                   )}
                   <span>·</span>
                   <span className={s.enabled ? "text-emerald-500" : "text-muted-foreground"}>
-                    {s.enabled ? "enabled" : "paused"}
+                    {s.enabled ? "aktif" : "dijeda"}
                   </span>
                 </p>
               </div>
@@ -298,13 +298,13 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
                 <button
                   onClick={() => toggleMut.mutate(s)}
                   className="p-2 hover:bg-surface-elevated rounded-control"
-                  title={s.enabled ? "Pause" : "Resume"}
+                  title={s.enabled ? "Jeda" : "Aktifkan"}
                 >
                   {s.enabled ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 </button>
                 <button
                   onClick={() => {
-                    if (confirm(`Delete schedule "${s.name}"?`)) deleteMut.mutate(s.id);
+                    if (confirm(`Hapus jadwal "${s.name}"?`)) deleteMut.mutate(s.id);
                   }}
                   className="p-2 hover:bg-surface-elevated rounded-control text-rose-500"
                 >
@@ -316,7 +316,7 @@ export function BiScheduledReports({ workspaceId, reports }: Props) {
         })}
         {schedules && schedules.length === 0 && (
           <li className="px-4 py-8 text-center text-sm text-muted-foreground">
-            No scheduled reports yet.
+            Belum ada laporan terjadwal.
           </li>
         )}
       </ul>

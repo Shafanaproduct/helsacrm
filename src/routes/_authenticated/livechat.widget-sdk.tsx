@@ -40,7 +40,7 @@ import {
 export const Route = createFileRoute("/_authenticated/livechat/widget-sdk")({
   head: () => ({
     meta: [
-      { title: `Widget SDK · ${BRAND_NAME}` },
+      { title: `SDK Widget · ${BRAND_NAME}` },
       {
         name: "description",
         content: `Embed the ${BRAND_NAME} Live Chat widget in any stack: JS, React, Vue, Angular, WordPress, Shopify, Laravel, Next.js, Nuxt.`,
@@ -67,10 +67,10 @@ function CodeBlock({
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      toast.success("Copied to clipboard");
+      toast.success("Berhasil disalin ke papan klip");
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Copy failed");
+      toast.error("Gagal menyalin");
     }
   };
   return (
@@ -92,7 +92,7 @@ function CodeBlock({
           onClick={doCopy}
         >
           {copied ? <Check className="h-3.5 w-3.5 " /> : <Copy className="h-3.5 w-3.5 " />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? "Tersalin" : "Salin"}
         </Button>
       </div>
       <pre className="p-4 overflow-x-auto text-[12.5px] leading-relaxed">
@@ -127,7 +127,7 @@ function WidgetSdkPage() {
   const [botId, setBotId] = useState<string>("");
   const [color, setColor] = useState<string>("#075E54");
   const [position, setPosition] = useState<"br" | "bl">("br");
-  const [greeting, setGreeting] = useState<string>("Hi 👋 how can we help?");
+  const [greeting, setGreeting] = useState<string>("Hai 👋, ada yang bisa kami bantu?");
 
   const currentBotId = botId || botsQ.data?.[0]?.id || "YOUR_BOT_ID";
   const scriptSrc = `${host}/api/public/widget.js`;
@@ -275,26 +275,26 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
   return (
     <>
       <AppTopbar
-        title="Widget SDK"
-        subtitle="Embed the Live Chat widget in any stack — JS, React, Vue, Angular, WordPress, Shopify, Laravel, Next.js, Nuxt."
+        title="SDK Widget"
+        subtitle="Sematkan widget Obrolan Langsung di berbagai teknologi — JavaScript, React, Vue, Angular, WordPress, Shopify, Laravel, Next.js, dan Nuxt."
         actions={
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="gap-1">
               <Package className="h-3 w-3" /> v{SDK_VERSION}
             </Badge>
             <Badge variant="outline" className="gap-1 border-emerald-300 text-emerald-700">
-              <RefreshCw className="h-3 w-3" /> Auto-updates
+              <RefreshCw className="h-3 w-3" /> Pembaruan otomatis
             </Badge>
           </div>
         }
       />
 
       <div className="p-6 space-y-6 max-w-6xl">
-        {/* Installation Wizard */}
+        {/* Panduan instalasi */}
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-[#075E54]" /> Installation Wizard
+              <Wand2 className="h-4 w-4 text-[#075E54]" /> Panduan instalasi
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -303,7 +303,7 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
                 <Label className="text-xs">Chatbot</Label>
                 <Select value={botId} onValueChange={setBotId}>
                   <SelectTrigger className="h-9 mt-1">
-                    <SelectValue placeholder={botsQ.data?.[0]?.name || "Select a bot"} />
+                    <SelectValue placeholder={botsQ.data?.[0]?.name || "Pilih bot"} />
                   </SelectTrigger>
                   <SelectContent>
                     {(botsQ.data ?? []).map((b) => (
@@ -315,7 +315,7 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
                 </Select>
               </div>
               <div>
-                <Label className="text-xs">Accent color</Label>
+                <Label className="text-xs">Warna aksen</Label>
                 <div className="flex gap-2 mt-1">
                   <Input
                     type="color"
@@ -327,19 +327,19 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
                 </div>
               </div>
               <div>
-                <Label className="text-xs">Position</Label>
+                <Label className="text-xs">Posisi</Label>
                 <Select value={position} onValueChange={(v) => setPosition(v as "br" | "bl")}>
                   <SelectTrigger className="h-9 mt-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="br">Bottom right</SelectItem>
-                    <SelectItem value="bl">Bottom left</SelectItem>
+                    <SelectItem value="br">Kanan bawah</SelectItem>
+                    <SelectItem value="bl">Kiri bawah</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label className="text-xs">Greeting</Label>
+                <Label className="text-xs">Salam pembuka</Label>
                 <Input
                   className="h-9 mt-1"
                   value={greeting}
@@ -350,19 +350,19 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
             <Alert>
               <Rocket className="h-4 w-4" />
               <AlertDescription className="text-xs">
-                Pick your platform below — every snippet is regenerated live with your settings. The
-                loader script auto-updates: push a new version and every embedded widget picks it up
-                on next page load.
+                Pilih platform di bawah — setiap cuplikan kode akan dibuat ulang sesuai pengaturan
+                Anda. Skrip pemuat diperbarui otomatis; versi baru akan digunakan widget setelah
+                halaman dimuat ulang.
               </AlertDescription>
             </Alert>
           </CardContent>
         </Card>
 
-        {/* Snippet tabs */}
+        {/* Tab cuplikan kode */}
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Code2 className="h-4 w-4 text-[#075E54]" /> Installation snippets
+              <Code2 className="h-4 w-4 text-[#075E54]" /> Cuplikan instalasi
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -412,19 +412,19 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
 
               <div className="mt-4 space-y-3">
                 <TabsContent value="html">
-                  <CodeBlock lang="html" label="HTML Snippet" code={htmlSnippet} />
+                  <CodeBlock lang="html" label="Cuplikan HTML" code={htmlSnippet} />
                 </TabsContent>
                 <TabsContent value="js">
-                  <CodeBlock lang="javascript" label="Vanilla JS" code={jsSnippet} />
+                  <CodeBlock lang="javascript" label="JavaScript murni" code={jsSnippet} />
                 </TabsContent>
                 <TabsContent value="react">
-                  <CodeBlock lang="tsx" label="React Component" code={reactSnippet} />
+                  <CodeBlock lang="tsx" label="Komponen React" code={reactSnippet} />
                 </TabsContent>
                 <TabsContent value="vue">
-                  <CodeBlock lang="vue" label="Vue 3 Component" code={vueSnippet} />
+                  <CodeBlock lang="vue" label="Komponen Vue 3" code={vueSnippet} />
                 </TabsContent>
                 <TabsContent value="angular">
-                  <CodeBlock lang="ts" label="Angular Standalone Component" code={angularSnippet} />
+                  <CodeBlock lang="ts" label="Komponen mandiri Angular" code={angularSnippet} />
                 </TabsContent>
                 <TabsContent value="next">
                   <CodeBlock lang="tsx" label="Next.js (App Router)" code={nextSnippet} />
@@ -434,14 +434,14 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
                 </TabsContent>
                 <TabsContent value="wordpress">
                   <div className="text-xs text-muted-foreground mb-2">
-                    Add to <code>functions.php</code> or install via a WordPress plugin that hooks{" "}
-                    <code>wp_footer</code>.
+                    Tambahkan ke <code>functions.php</code> atau pasang melalui plugin WordPress
+                    yang mengaitkan <code>wp_footer</code>.
                   </div>
                   <CodeBlock lang="php" label="WordPress (functions.php)" code={wordpressSnippet} />
                 </TabsContent>
                 <TabsContent value="shopify">
                   <div className="text-xs text-muted-foreground mb-2">
-                    Edit your theme → <code>layout/theme.liquid</code> and paste before{" "}
+                    Edit tema Anda → <code>layout/theme.liquid</code> dan tempel sebelum{" "}
                     <code>&lt;/body&gt;</code>.
                   </div>
                   <CodeBlock lang="liquid" label="Shopify (theme.liquid)" code={shopifySnippet} />
@@ -454,62 +454,63 @@ window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
           </CardContent>
         </Card>
 
-        {/* API reference */}
+        {/* Referensi API */}
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-[#075E54]" /> API & Runtime reference
+              <BookOpen className="h-4 w-4 text-[#075E54]" /> Referensi API dan runtime
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <CodeBlock lang="text" label="Endpoints & JS API" code={apiSnippet} />
+            <CodeBlock lang="text" label="Endpoint dan API JavaScript" code={apiSnippet} />
           </CardContent>
         </Card>
 
-        {/* Versioning & auto-updates */}
+        {/* Versi dan pembaruan otomatis */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Package className="h-4 w-4" /> Widget versioning
+                <Package className="h-4 w-4" /> Versi widget
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm space-y-2">
               <p className="text-muted-foreground">
-                Current SDK: <span className="font-mono text-foreground">v{SDK_VERSION}</span>
+                Versi SDK saat ini:{" "}
+                <span className="font-mono text-foreground">v{SDK_VERSION}</span>
               </p>
               <p className="text-muted-foreground">
-                Pin a specific version for reproducible installs:
+                Tetapkan versi tertentu agar instalasi konsisten:
               </p>
               <CodeBlock
                 lang="html"
                 code={`<script src="${CDN_BASE}/widget/v${SDK_VERSION}/widget.js" async defer></script>`}
               />
               <p className="text-xs text-muted-foreground">
-                Omit the version to always get the latest stable channel.
+                Hapus nomor versi untuk selalu menggunakan kanal stabil terbaru.
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <RefreshCw className="h-4 w-4" /> Auto updates
+                <RefreshCw className="h-4 w-4" /> Pembaruan otomatis
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm space-y-2 text-muted-foreground">
               <p>
-                The unversioned loader (<code>/api/public/widget.js</code>) is served with
-                short-lived cache headers, so new releases roll out to every embedded site within
-                minutes — no code changes required.
+                Pemuat tanpa versi (<code>/api/public/widget.js</code>) disajikan dengan header
+                cache berumur pendek, sehingga rilis baru tersedia di semua situs dalam beberapa
+                menit tanpa perlu mengubah kode.
               </p>
               <p>
-                Enterprise customers can pin an exact version and control the upgrade window from
-                Settings → Widget → Release channel.
+                Pelanggan perusahaan dapat menetapkan versi tertentu dan mengatur jadwal peningkatan
+                melalui Pengaturan → Widget → Kanal rilis.
               </p>
               <div className="pt-2">
                 <Button size="sm" variant="outline" asChild>
                   <a href="/api/public/widget.js" target="_blank" rel="noreferrer">
-                    <Download className="h-3.5 w-3.5 mr-2" /> Download loader
+                    <Download className="h-3.5 w-3.5 mr-2" /> Unduh pemuat
                   </a>
                 </Button>
               </div>

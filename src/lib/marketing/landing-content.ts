@@ -16,7 +16,7 @@ export function getLandingContent(brandName: string) {
   const name = brandName.trim() || BRAND_NAME;
   return {
     title: `${name} — CRM Omnichannel, Kotak Masuk Bersama & Otomatisasi AI`,
-    description: `${name} adalah CRM omnichannel yang dapat dihosting sendiri: kotak masuk bersama untuk WhatsApp, Messenger, Instagram, Telegram, dan surel, dilengkapi pipeline penjualan, chatbot AI, kampanye siaran, dan niaga.`,
+    description: `${name} adalah CRM omnichannel yang dapat dihosting sendiri: kotak masuk bersama untuk WhatsApp, Messenger, Instagram, Telegram, dan surel, dilengkapi pipeline penjualan, chatbot AI, kampanye siaran, dan marketplace.`,
   };
 }
 

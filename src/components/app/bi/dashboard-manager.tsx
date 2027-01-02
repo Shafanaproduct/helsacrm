@@ -248,12 +248,12 @@ export function DashboardManager({ workspaceId }: Props) {
         <div className="p-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <LayoutDashboard className="h-4 w-4 text-primary" />
-            <h3 className="font-display font-semibold text-sm">Dashboards</h3>
+            <h3 className="font-display font-semibold text-sm">Dasbor</h3>
           </div>
           <button
             onClick={() => setShowNewDashboard((s) => !s)}
             className="p-1.5 rounded-control hover:bg-surface-elevated"
-            title="New dashboard"
+            title="Dasbor baru"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -264,7 +264,7 @@ export function DashboardManager({ workspaceId }: Props) {
               autoFocus
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Dashboard name"
+              placeholder="Nama dasbor"
               className="w-full rounded-control border border-border bg-background px-3 py-1.5 text-sm"
             />
             <div className="flex gap-1">
@@ -272,7 +272,7 @@ export function DashboardManager({ workspaceId }: Props) {
                 onClick={() => setNewVisibility("private")}
                 className={`flex-1 inline-flex items-center justify-center gap-1 text-xs rounded-control border py-1.5 ${newVisibility === "private" ? "border-primary bg-primary/10" : "border-border"}`}
               >
-                <Lock className="h-3 w-3" /> Personal
+                <Lock className="h-3 w-3" /> Pribadi
               </button>
               <button
                 onClick={() => canPublishDashboards && setNewVisibility("workspace")}
@@ -280,7 +280,7 @@ export function DashboardManager({ workspaceId }: Props) {
                 title={canPublishDashboards ? "" : "Only admins can create organization dashboards"}
                 className={`flex-1 inline-flex items-center justify-center gap-1 text-xs rounded-control border py-1.5 ${newVisibility === "workspace" ? "border-primary bg-primary/10" : "border-border"} disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                <Users className="h-3 w-3" /> Organization
+                <Users className="h-3 w-3" /> Organisasi
               </button>
             </div>
             <button
@@ -288,7 +288,7 @@ export function DashboardManager({ workspaceId }: Props) {
               onClick={() => createMut.mutate({ name: newName, visibility: newVisibility })}
               className="w-full rounded-control bg-primary text-primary-foreground py-1.5 text-xs disabled:opacity-50"
             >
-              Create dashboard
+              Buat dasbor
             </button>
           </div>
         )}
@@ -341,7 +341,7 @@ export function DashboardManager({ workspaceId }: Props) {
           })}
           {dashboards && dashboards.length === 0 && (
             <li className="px-3 py-6 text-center text-xs text-muted-foreground">
-              No dashboards yet.
+              Belum ada dasbor.
             </li>
           )}
         </ul>
@@ -358,22 +358,24 @@ export function DashboardManager({ workspaceId }: Props) {
                   {selected.visibility === "private" ? (
                     <>
                       <Lock className="h-3 w-3" />
-                      Personal
+                      Pribadi
                     </>
                   ) : selected.visibility === "workspace" ? (
                     <>
                       <Users className="h-3 w-3" />
-                      Organization
+                      Organisasi
                     </>
                   ) : (
                     <>
                       <Globe className="h-3 w-3" />
-                      Public
+                      Publik
                     </>
                   )}
                 </span>
                 {dirty && (
-                  <span className="text-[11px] text-amber-500 font-medium">Unsaved changes</span>
+                  <span className="text-[11px] text-amber-500 font-medium">
+                    Perubahan belum disimpan
+                  </span>
                 )}
               </div>
               <div className="flex items-center gap-1">
@@ -474,9 +476,9 @@ export function DashboardManager({ workspaceId }: Props) {
                 <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center gap-3">
                   <LayoutDashboard className="h-10 w-10 text-muted-foreground/50" />
                   <div>
-                    <p className="font-medium">This dashboard is empty</p>
+                    <p className="font-medium">Dasbor ini kosong</p>
                     <p className="text-sm text-muted-foreground">
-                      Add widgets from the widget library to get started.
+                      Tambahkan widget dari pustaka widget untuk memulai.
                     </p>
                   </div>
                   <button
@@ -486,7 +488,7 @@ export function DashboardManager({ workspaceId }: Props) {
                     }}
                     className="inline-flex items-center gap-1 text-sm rounded-control bg-primary text-primary-foreground px-4 py-2"
                   >
-                    <Plus className="h-4 w-4" /> Add first widget
+                    <Plus className="h-4 w-4" /> Tambah widget pertama
                   </button>
                 </div>
               ) : (
@@ -540,7 +542,7 @@ export function DashboardManager({ workspaceId }: Props) {
                                   if (p) changeSize(w.id, p.w, p.h);
                                 }}
                                 className="text-[11px] bg-background border border-border rounded px-1 py-0.5"
-                                title="Resize"
+                                title="Ubah ukuran"
                               >
                                 {SIZE_PRESETS.map((p) => (
                                   <option key={p.id} value={p.id}>
@@ -551,7 +553,7 @@ export function DashboardManager({ workspaceId }: Props) {
                               <button
                                 onClick={() => deleteWidgetMut.mutate(w.id)}
                                 className="p-0.5 rounded hover:bg-rose-500/10 text-rose-500"
-                                title="Remove widget"
+                                title="Hapus widget"
                               >
                                 <Trash2 className="h-3 w-3" />
                               </button>

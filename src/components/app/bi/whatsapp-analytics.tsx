@@ -208,16 +208,16 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
     return (
       <Card>
         <CardContent className="p-6 text-sm text-muted-foreground">
-          Failed to load WhatsApp analytics.
+          Gagal memuat analitik WhatsApp.
         </CardContent>
       </Card>
     );
   }
 
   const sentimentData = [
-    { name: "Positive", value: data.csat.positive, color: "hsl(142 71% 45%)" },
-    { name: "Neutral", value: data.csat.neutral, color: "hsl(var(--muted-foreground))" },
-    { name: "Negative", value: data.csat.negative, color: "hsl(var(--destructive))" },
+    { name: "Positif", value: data.csat.positive, color: "hsl(142 71% 45%)" },
+    { name: "Netral", value: data.csat.neutral, color: "hsl(var(--muted-foreground))" },
+    { name: "Negatif", value: data.csat.negative, color: "hsl(var(--destructive))" },
   ];
 
   return (
@@ -257,17 +257,17 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
             }`}
           >
             <Radio className={`h-3.5 w-3.5 ${live ? "animate-pulse" : ""}`} />
-            {live ? "Live" : "Paused"}
+            {live ? "Langsung" : "Dijeda"}
           </button>
           <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
             <SelectTrigger className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="1">Last 24h</SelectItem>
-              <SelectItem value="7">Last 7 days</SelectItem>
-              <SelectItem value="30">Last 30 days</SelectItem>
-              <SelectItem value="90">Last 90 days</SelectItem>
+              <SelectItem value="1">24 jam terakhir</SelectItem>
+              <SelectItem value="7">7 hari terakhir</SelectItem>
+              <SelectItem value="30">30 hari terakhir</SelectItem>
+              <SelectItem value="90">90 hari terakhir</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -277,51 +277,51 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         <KpiCard
           icon={Send}
-          label="Messages sent"
+          label="Pesan terkirim"
           value={fmtNumber(data.messages.sent)}
-          hint={`${fmtNumber(data.messages.outbound)} outbound total`}
+          hint={`${fmtNumber(data.messages.outbound)} total keluar`}
           pulse={live}
         />
         <KpiCard
           icon={CheckCheck}
-          label="Delivery rate"
+          label="Tingkat pengiriman"
           value={fmtPct(data.messages.deliveryRate)}
-          hint={`${fmtNumber(data.messages.delivered)} delivered`}
+          hint={`${fmtNumber(data.messages.delivered)} diterima`}
           tone={data.messages.deliveryRate >= 95 ? "positive" : "neutral"}
         />
         <KpiCard
           icon={MessageCircle}
-          label="Read rate"
+          label="Tingkat dibaca"
           value={fmtPct(data.messages.readRate)}
-          hint={`${fmtNumber(data.messages.read)} read`}
+          hint={`${fmtNumber(data.messages.read)} dibaca`}
         />
         <KpiCard
           icon={XCircle}
-          label="Failed"
+          label="Gagal"
           value={fmtNumber(data.messages.failed)}
           hint={fmtPct(data.messages.failureRate)}
           tone={data.messages.failureRate > 5 ? "negative" : "neutral"}
         />
         <KpiCard
           icon={Clock}
-          label="Avg first response"
+          label="Rata-rata respons pertama"
           value={fmtDuration(data.conversations.avgResponseSeconds)}
         />
         <KpiCard
           icon={Zap}
-          label="Avg resolution"
+          label="Rata-rata penyelesaian"
           value={fmtDuration(data.conversations.avgResolutionSeconds)}
-          hint={`${fmtPct(data.conversations.resolutionRate)} resolved`}
+          hint={`${fmtPct(data.conversations.resolutionRate)} terselesaikan`}
         />
       </div>
 
       <Tabs defaultValue="volume" className="space-y-4">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="volume">Volume & Delivery</TabsTrigger>
-          <TabsTrigger value="response">Response & SLA</TabsTrigger>
-          <TabsTrigger value="peak">Peak Hours</TabsTrigger>
-          <TabsTrigger value="agents">Agents</TabsTrigger>
-          <TabsTrigger value="insights">Insights</TabsTrigger>
+          <TabsTrigger value="volume">Volume & Pengiriman</TabsTrigger>
+          <TabsTrigger value="response">Respons & SLA</TabsTrigger>
+          <TabsTrigger value="peak">Jam Sibuk</TabsTrigger>
+          <TabsTrigger value="agents">Agen</TabsTrigger>
+          <TabsTrigger value="insights">Wawasan</TabsTrigger>
         </TabsList>
 
         {/* VOLUME */}
@@ -633,14 +633,14 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
             />
             <KpiCard
               icon={Smile}
-              label="Positive"
+              label="Positif"
               value={fmtNumber(data.csat.positive)}
               tone="positive"
             />
-            <KpiCard icon={Activity} label="Neutral" value={fmtNumber(data.csat.neutral)} />
+            <KpiCard icon={Activity} label="Netral" value={fmtNumber(data.csat.neutral)} />
             <KpiCard
               icon={XCircle}
-              label="Negative"
+              label="Negatif"
               value={fmtNumber(data.csat.negative)}
               tone="negative"
             />
@@ -649,12 +649,12 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Sentiment Distribution</CardTitle>
+                <CardTitle className="text-base">Distribusi Sentimen</CardTitle>
               </CardHeader>
               <CardContent className="h-[280px]">
                 {data.csat.sampled === 0 ? (
                   <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                    No sentiment data yet.
+                    Belum ada data sentimen.
                   </p>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -681,15 +681,15 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Conversation Categories</CardTitle>
+                <CardTitle className="text-base">Kategori Percakapan</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Category</TableHead>
-                      <TableHead className="text-right">Count</TableHead>
-                      <TableHead className="text-right">Sentiment</TableHead>
+                      <TableHead>Kategori</TableHead>
+                      <TableHead className="text-right">Jumlah</TableHead>
+                      <TableHead className="text-right">Sentimen</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -715,7 +715,7 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
                     {data.categories.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={3} className="text-center text-muted-foreground">
-                          No categories yet.
+                          Belum ada kategori.
                         </TableCell>
                       </TableRow>
                     )}
@@ -726,11 +726,11 @@ export function WhatsAppAnalytics({ workspaceId }: { workspaceId: string }) {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Top Issues</CardTitle>
+                <CardTitle className="text-base">Masalah Teratas</CardTitle>
               </CardHeader>
               <CardContent>
                 {data.topIssues.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No issues detected.</p>
+                  <p className="text-sm text-muted-foreground">Tidak ada masalah terdeteksi.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {data.topIssues.map((t) => (

@@ -199,32 +199,32 @@ export const NAV_ITEMS: NavItem[] = [
 
   {
     to: "/livechat",
-    label: "Live Chat",
+    label: "Obrolan Langsung",
     icon: MessageCircle,
     group: "communications",
-    category: "Live Chat",
+    category: "Obrolan Langsung",
     exact: true,
   },
   {
     to: "/livechat/overview",
-    label: "Overview",
+    label: "Ringkasan",
     icon: LayoutGrid,
     group: "communications",
-    category: "Live Chat",
+    category: "Obrolan Langsung",
   },
   {
     to: "/livechat/bots",
-    label: "Live Chat Bots",
+    label: "Bot Obrolan Langsung",
     icon: Bot,
     group: "communications",
-    category: "Live Chat",
+    category: "Obrolan Langsung",
   },
   {
     to: "/livechat/widget-sdk",
-    label: "Widget SDK",
+    label: "SDK Widget",
     icon: Code2,
     group: "communications",
-    category: "Live Chat",
+    category: "Obrolan Langsung",
   },
 
   {

@@ -21,7 +21,7 @@ export async function runModelFallback<T>(
       const canTryAnotherModel =
         index < models.length - 1 &&
         error instanceof AIError &&
-        (error.type === "server" || error.type === "timeout");
+        (error.type === "not_found" || error.type === "server" || error.type === "timeout");
       if (!canTryAnotherModel) throw error;
     }
   }

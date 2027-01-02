@@ -218,11 +218,12 @@ export const listQueueTickets = createServerFn({ method: "GET" })
     const wsId = await getWorkspaceId(sbAny(context.supabase), context.userId);
     let q = sbAny(context.supabase)
       .from("queue_tickets")
-      .select("*, ticket:conversations(id, ticket_number, subject, priority, status, assigned_to)")
+      .select("*")
       .eq("workspace_id", wsId)
       .order("entered_at", { ascending: true });
     if (data.queue_id) q = q.eq("queue_id", data.queue_id);
-    const { data: rows } = await q;
+    const { data: rows, error } = await q;
+    if (error) throw error;
     return rows ?? [];
   });
 

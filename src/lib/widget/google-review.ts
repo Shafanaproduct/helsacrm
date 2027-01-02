@@ -16,6 +16,7 @@ export function isGoogleReviewEligible(
   config: GoogleReviewConfig | undefined,
   rating: number,
   recentlyShown: boolean,
+  npsScore?: number | null,
 ): boolean {
   if (!config?.enabled || recentlyShown) return false;
   const url = config.url?.trim();
@@ -28,5 +29,7 @@ export function isGoogleReviewEligible(
     return false;
   }
 
-  return Number.isInteger(rating) && rating >= (config.minRating || 4);
+  const positiveCsat = Number.isInteger(rating) && rating >= (config.minRating || 4);
+  const npsPromoter = typeof npsScore === "number" && Number.isInteger(npsScore) && npsScore >= 9;
+  return positiveCsat || npsPromoter;
 }

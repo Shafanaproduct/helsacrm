@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { contactDisplayName, useContacts } from "@/hooks/use-contacts";
 import {
   searchTickets,
   bulkUpdateTickets,
@@ -10,6 +11,7 @@ import {
   mergeTickets,
   createTicket,
 } from "@/lib/helpdesk/ticket-management.functions";
+import { enqueueTicket, listQueues } from "@/lib/helpdesk/organization.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DatePicker, fromDateString, toDateString } from "@/shared/components";
@@ -87,7 +89,7 @@ const DEFAULT_FILTERS: Filters = {
 
 const STATUSES = ["open", "pending", "on_hold", "resolved", "closed"];
 const PRIORITIES = ["low", "normal", "high", "urgent"];
-const CHANNELS = ["web", "email", "whatsapp", "sms", "chat", "instagram", "facebook", "telegram"];
+const CHANNELS = ["webchat", "email", "whatsapp", "sms", "instagram", "facebook", "telegram"];
 const TICKET_VALUE_LABELS: Record<string, string> = {
   open: "Terbuka",
   pending: "Menunggu",
@@ -151,6 +153,7 @@ function TicketManagementPage() {
   const bulkDelete = useServerFn(bulkDeleteTickets);
   const mergeFn = useServerFn(mergeTickets);
   const createFn = useServerFn(createTicket);
+  const enqueueFn = useServerFn(enqueueTicket);
 
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
@@ -571,13 +574,30 @@ function TicketManagementPage() {
         open={showCreate}
         onOpenChange={setShowCreate}
         onCreate={async (payload) => {
+          const { queue_id, ...ticketPayload } = payload;
           try {
-            const r = await createFn({ data: payload });
-            toast.success(
-              `Tiket #${(r as { ticket_number?: number })?.ticket_number ?? ""} berhasil dibuat`,
-            );
+            const r = (await createFn({ data: ticketPayload })) as {
+              id: string;
+              ticket_number?: number;
+            };
             setShowCreate(false);
             qc.invalidateQueries({ queryKey: ["ticket-manage"] });
+            toast.success(`Tiket #${r.ticket_number ?? ""} berhasil dibuat`);
+            if (queue_id) {
+              try {
+                const queued = await enqueueFn({
+                  data: { queue_id, ticket_id: r.id, language: "id" },
+                });
+                qc.invalidateQueries({ queryKey: ["queue-tickets"] });
+                toast.success(
+                  queued.status === "waiting"
+                    ? "Tiket masuk antrean dan menunggu agen"
+                    : "Tiket berhasil dirutekan ke agen",
+                );
+              } catch (e) {
+                toast.error(`Tiket dibuat, tetapi gagal masuk antrean: ${(e as Error).message}`);
+              }
+            }
           } catch (e) {
             toast.error((e as Error).message);
           }
@@ -722,14 +742,25 @@ function CreateTicketDialog({
     priority: string;
     status: string;
     channel: string;
+    contact_id: string;
+    queue_id?: string;
     ticket_type: string;
     tags: string[];
   }) => void | Promise<void>;
 }) {
+  const { data: contacts = [], isLoading: contactsLoading } = useContacts();
+  const listQueuesFn = useServerFn(listQueues);
+  const queuesQuery = useQuery({
+    queryKey: ["support-queues"],
+    queryFn: () => listQueuesFn(),
+  });
+  const queues = queuesQuery.data ?? [];
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("normal");
-  const [channel, setChannel] = useState("web");
+  const [channel, setChannel] = useState("webchat");
+  const [contactId, setContactId] = useState("");
+  const [queueId, setQueueId] = useState("__none");
   const [ticketType, setTicketType] = useState("question");
   const [tags, setTags] = useState("");
 
@@ -756,6 +787,47 @@ function CreateTicketDialog({
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
             />
+          </div>
+          <div>
+            <label className="text-xs font-medium">Kontak *</label>
+            <Select value={contactId} onValueChange={setContactId}>
+              <SelectTrigger className="h-9">
+                <SelectValue placeholder={contactsLoading ? "Memuat kontak..." : "Pilih kontak"} />
+              </SelectTrigger>
+              <SelectContent>
+                {contacts.map((contact) => (
+                  <SelectItem key={contact.id} value={contact.id}>
+                    {contactDisplayName(contact)}
+                    {contact.email ? ` — ${contact.email}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="text-xs font-medium">Antrean (opsional)</label>
+            <Select value={queueId} onValueChange={setQueueId}>
+              <SelectTrigger className="h-9">
+                <SelectValue
+                  placeholder={queuesQuery.isLoading ? "Memuat antrean..." : "Pilih antrean"}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none">Tidak ditambahkan ke antrean</SelectItem>
+                {queues
+                  .filter((queue) => queue.is_active)
+                  .map((queue) => (
+                    <SelectItem key={queue.id} value={queue.id}>
+                      {queue.name}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            {queuesQuery.isError && (
+              <p className="mt-1 text-xs text-destructive">
+                Gagal memuat antrean: {queuesQuery.error.message}
+              </p>
+            )}
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -814,7 +886,7 @@ function CreateTicketDialog({
             Batal
           </Button>
           <Button
-            disabled={!subject.trim()}
+            disabled={!subject.trim() || !contactId}
             onClick={() =>
               onCreate({
                 subject: subject.trim(),
@@ -822,6 +894,8 @@ function CreateTicketDialog({
                 priority,
                 status: "open",
                 channel,
+                contact_id: contactId,
+                queue_id: queueId === "__none" ? undefined : queueId,
                 ticket_type: ticketType,
                 tags: tags
                   .split(",")

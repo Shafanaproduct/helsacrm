@@ -50,7 +50,7 @@ const translateTemplateDescription = (description: string | null) => {
 const translateTemplateCategory = (category: string) => {
   const categories: Record<string, string> = {
     agent: "agen",
-    ecommerce: "niaga elektronik",
+    ecommerce: "marketplace",
     product: "produk",
     pulse: "ringkas",
     support: "dukungan",

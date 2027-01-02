@@ -5598,9 +5598,11 @@ export type Database = {
           last_message_at: string | null;
           message_count: number;
           metadata: Json;
+          nps_score: number | null;
           rated_at: string | null;
           rating: number | null;
           rating_comment: string | null;
+          ces_score: number | null;
           routed_agent_id: string | null;
           routed_department_id: string | null;
           routed_to: string | null;
@@ -5634,9 +5636,11 @@ export type Database = {
           last_message_at?: string | null;
           message_count?: number;
           metadata?: Json;
+          nps_score?: number | null;
           rated_at?: string | null;
           rating?: number | null;
           rating_comment?: string | null;
+          ces_score?: number | null;
           routed_agent_id?: string | null;
           routed_department_id?: string | null;
           routed_to?: string | null;
@@ -5670,9 +5674,11 @@ export type Database = {
           last_message_at?: string | null;
           message_count?: number;
           metadata?: Json;
+          nps_score?: number | null;
           rated_at?: string | null;
           rating?: number | null;
           rating_comment?: string | null;
+          ces_score?: number | null;
           routed_agent_id?: string | null;
           routed_department_id?: string | null;
           routed_to?: string | null;
@@ -23556,7 +23562,7 @@ export type Database = {
       kb_event_type:
         "view" | "helpful" | "unhelpful" | "suggested" | "answer_generated" | "search_hit";
       kb_source_type:
-        "manual" | "markdown" | "pdf" | "docx" | "url" | "import" | "csv" | "txt" | "faq";
+        "manual" | "markdown" | "pdf" | "docx" | "url" | "import" | "csv" | "txt" | "faq" | "image";
       member_status: "active" | "suspended";
       message_direction: "inbound" | "outbound";
       message_status: "queued" | "sent" | "delivered" | "read" | "failed";
@@ -23919,7 +23925,18 @@ export const Constants = {
         "answer_generated",
         "search_hit",
       ],
-      kb_source_type: ["manual", "markdown", "pdf", "docx", "url", "import", "csv", "txt", "faq"],
+      kb_source_type: [
+        "manual",
+        "markdown",
+        "pdf",
+        "docx",
+        "url",
+        "import",
+        "csv",
+        "txt",
+        "faq",
+        "image",
+      ],
       member_status: ["active", "suspended"],
       message_direction: ["inbound", "outbound"],
       message_status: ["queued", "sent", "delivered", "read", "failed"],

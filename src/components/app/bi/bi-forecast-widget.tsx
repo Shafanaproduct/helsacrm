@@ -64,7 +64,7 @@ export function BiForecastWidget({ workspaceId, metric, title }: Props) {
           <p className="text-xs text-muted-foreground">
             {data?.accuracy?.mape !== undefined
               ? `MAPE ${data.accuracy.mape.toFixed(1)}%`
-              : "Forecast projection"}
+              : "Proyeksi prakiraan"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -73,8 +73,8 @@ export function BiForecastWidget({ workspaceId, metric, title }: Props) {
             onChange={(e) => setMethod(e.target.value as "linear" | "ema")}
             className="text-xs rounded-control border border-border bg-background px-2 py-1"
           >
-            <option value="linear">Linear regression</option>
-            <option value="ema">EMA smoothing</option>
+            <option value="linear">Regresi linear</option>
+            <option value="ema">Pemulusan EMA</option>
           </select>
           <select
             value={horizon}

@@ -812,21 +812,611 @@ export type SeedResult = {
   message: string;
 };
 
-const SAMPLE_CONTACTS = [
-  { first_name: "Ada", last_name: "Lovelace", email: "ada@wacrm.demo", phone: "+15551000101" },
-  { first_name: "Grace", last_name: "Hopper", email: "grace@wacrm.demo", phone: "+15551000102" },
-  { first_name: "Alan", last_name: "Turing", email: "alan@wacrm.demo", phone: "+15551000103" },
-  { first_name: "Katherine", last_name: "Johnson", email: "kj@wacrm.demo", phone: "+15551000104" },
-];
-
 /**
  * Sample data is a demo-mode feature. In production it never writes: the
- * contacts are fictional (`@wacrm.demo`) and would pollute a real workspace's
+ * records are fictional (`@wacrm.demo`) and would pollute a real workspace's
  * CRM, so both seeding entry points refuse instead of trusting the UI to hide
  * the option.
  */
 const DEMO_SEED_DISABLED_MESSAGE =
-  "Sample data is disabled in production mode. Set APP_MODE=demo to seed demo contacts.";
+  "Sample data is disabled in production mode. Set APP_MODE=demo to seed demo data.";
+
+const HELPdesk_DEMO_SEED_KEY = "helpdesk-realistic-v1";
+
+const SAMPLE_HELPDESK_CONTACTS = [
+  {
+    name: "Nadia Prasetyo",
+    first_name: "Nadia",
+    last_name: "Prasetyo",
+    email: "nadia@wacrm.demo",
+    phone: "+628120100101",
+  },
+  {
+    name: "Bima Santoso",
+    first_name: "Bima",
+    last_name: "Santoso",
+    email: "bima@wacrm.demo",
+    phone: "+628120100102",
+  },
+  {
+    name: "Salsa Anindya",
+    first_name: "Salsa",
+    last_name: "Anindya",
+    email: "salsa@wacrm.demo",
+    phone: "+628120100103",
+  },
+  {
+    name: "Rendra Wijaya",
+    first_name: "Rendra",
+    last_name: "Wijaya",
+    email: "rendra@wacrm.demo",
+    phone: "+628120100104",
+  },
+  {
+    name: "Maya Kusuma",
+    first_name: "Maya",
+    last_name: "Kusuma",
+    email: "maya@wacrm.demo",
+    phone: "+628120100105",
+  },
+  {
+    name: "Adit Nugroho",
+    first_name: "Adit",
+    last_name: "Nugroho",
+    email: "adit@wacrm.demo",
+    phone: "+628120100106",
+  },
+];
+
+async function seedHelpdeskDemoData(
+  supabase: any,
+  workspaceId: string,
+  ownerId: string | null,
+): Promise<Record<string, number>> {
+  const created = {
+    contacts: 0,
+    categories: 0,
+    policies: 0,
+    escalation_rules: 0,
+    tickets: 0,
+    sla_tracking: 0,
+    escalations: 0,
+    messages: 0,
+    surveys: 0,
+    responses: 0,
+  };
+
+  const contactIds: string[] = [];
+  for (const contact of SAMPLE_HELPDESK_CONTACTS) {
+    const { data: existing } = await supabase
+      .from("contacts")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .eq("phone", contact.phone)
+      .maybeSingle();
+    if (existing?.id) {
+      contactIds.push(existing.id);
+      continue;
+    }
+    const { data, error } = await supabase
+      .from("contacts")
+      .insert({
+        workspace_id: workspaceId,
+        owner_id: ownerId,
+        name: contact.name,
+        first_name: contact.first_name,
+        last_name: contact.last_name,
+        email: contact.email,
+        phone: contact.phone,
+        lifecycle_stage: "customer",
+        status: "active",
+        source: "demo",
+      })
+      .select("id")
+      .single();
+    if (!error && data?.id) {
+      contactIds.push(data.id);
+      created.contacts += 1;
+    }
+  }
+  if (!contactIds.length) return created;
+
+  const categoryNames = [
+    ["Teknis", "Masalah teknis dan gangguan aplikasi", "#DC2626"],
+    ["Tagihan", "Pembayaran dan penagihan", "#F59E0B"],
+    ["Pengiriman", "Status dan kendala pengiriman", "#2563EB"],
+    ["Produk", "Pertanyaan produk dan rekomendasi", "#7C3AED"],
+  ] as const;
+  const categoryIds = new Map<string, string>();
+  for (const [name, description, color] of categoryNames) {
+    const { data: existing } = await supabase
+      .from("ticket_categories")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .eq("name", name)
+      .maybeSingle();
+    if (existing?.id) {
+      categoryIds.set(name, existing.id);
+      continue;
+    }
+    const { data, error } = await supabase
+      .from("ticket_categories")
+      .insert({
+        workspace_id: workspaceId,
+        name,
+        description,
+        color,
+        is_active: true,
+        created_by: ownerId,
+      })
+      .select("id")
+      .single();
+    if (!error && data?.id) {
+      categoryIds.set(name, data.id);
+      created.categories += 1;
+    }
+  }
+
+  const policySpecs = [
+    {
+      name: "SLA Standar",
+      description: "Target layanan untuk tiket normal",
+      first: 30,
+      response: 120,
+      resolution: 480,
+      rank: 100,
+    },
+    {
+      name: "SLA Prioritas Tinggi",
+      description: "Respons cepat untuk masalah berdampak luas",
+      first: 15,
+      response: 60,
+      resolution: 240,
+      rank: 200,
+    },
+    {
+      name: "SLA Mendesak",
+      description: "Penanganan insiden kritis",
+      first: 5,
+      response: 15,
+      resolution: 120,
+      rank: 300,
+    },
+  ];
+  const policyIds = new Map<string, string>();
+  for (const policy of policySpecs) {
+    const { data: existing } = await supabase
+      .from("sla_policies")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .eq("name", policy.name)
+      .maybeSingle();
+    if (existing?.id) {
+      policyIds.set(policy.name, existing.id);
+      continue;
+    }
+    const { data, error } = await supabase
+      .from("sla_policies")
+      .insert({
+        workspace_id: workspaceId,
+        name: policy.name,
+        description: policy.description,
+        priorities: ["low", "normal", "high", "urgent"],
+        first_response_minutes: policy.first,
+        response_minutes: policy.response,
+        resolution_minutes: policy.resolution,
+        business_hours_only: true,
+        is_active: true,
+        priority_rank: policy.rank,
+        created_by: ownerId,
+      })
+      .select("id")
+      .single();
+    if (!error && data?.id) {
+      policyIds.set(policy.name, data.id);
+      created.policies += 1;
+    }
+  }
+
+  for (const [policyName, levelName, triggerType, minutesOffset, raisePriority] of [
+    ["SLA Standar", "Peringatan Supervisor", "resolution_warning", -60, false],
+    ["SLA Prioritas Tinggi", "Eskalasikan ke Tim L1", "resolution_breach", 0, true],
+    ["SLA Mendesak", "Eskalasikan ke Manager", "resolution_breach", 15, true],
+  ] as const) {
+    const policyId = policyIds.get(policyName);
+    if (!policyId) continue;
+    const { data: existing } = await supabase
+      .from("sla_escalation_rules")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .eq("sla_policy_id", policyId)
+      .eq("name", levelName)
+      .maybeSingle();
+    if (existing) continue;
+    const { error } = await supabase.from("sla_escalation_rules").insert({
+      workspace_id: workspaceId,
+      sla_policy_id: policyId,
+      level: levelName === "Peringatan Supervisor" ? 1 : 2,
+      name: levelName,
+      trigger_type: triggerType,
+      minutes_offset: minutesOffset,
+      notify_supervisor: true,
+      raise_priority: raisePriority,
+      is_active: true,
+    });
+    if (!error) created.escalation_rules += 1;
+  }
+
+  const agentIds: string[] = [];
+  if (ownerId) agentIds.push(ownerId);
+  const { data: members } = await supabase
+    .from("workspace_members")
+    .select("user_id")
+    .eq("workspace_id", workspaceId)
+    .eq("status", "active")
+    .limit(5);
+  for (const member of members ?? []) {
+    if (member.user_id && !agentIds.includes(member.user_id)) agentIds.push(member.user_id);
+  }
+  if (!agentIds.length && ownerId) agentIds.push(ownerId);
+
+  const now = Date.now();
+  const ticketSpecs = [
+    {
+      subject: "[Uji coba] Aplikasi gagal saat unggah dokumen",
+      description: "Unggah dokumen berformat PDF berhenti di 80 persen.",
+      priority: "urgent",
+      status: "open",
+      channel: "whatsapp",
+      category: "Teknis",
+      policy: "SLA Mendesak",
+      age: 5,
+      firstResponse: null,
+      resolved: null,
+      escalation: 2,
+      rating: null,
+    },
+    {
+      subject: "[Uji coba] Faktur belum muncul setelah pembayaran",
+      description: "Pembayaran berhasil tetapi faktur belum tersedia di akun.",
+      priority: "high",
+      status: "pending",
+      channel: "email",
+      category: "Tagihan",
+      policy: "SLA Prioritas Tinggi",
+      age: 12,
+      firstResponse: 18,
+      resolved: null,
+      escalation: 1,
+      rating: null,
+    },
+    {
+      subject: "[Uji coba] Pesanan tertahan sejak kemarin",
+      description: "Status pengiriman belum berubah dan nomor resi masih kosong.",
+      priority: "high",
+      status: "open",
+      channel: "webchat",
+      category: "Pengiriman",
+      policy: "SLA Prioritas Tinggi",
+      age: 8,
+      firstResponse: 12,
+      resolved: null,
+      escalation: 1,
+      rating: null,
+    },
+    {
+      subject: "[Uji coba] Pertanyaan pilihan paket tahunan",
+      description: "Pelanggan ingin membandingkan batas pengguna dan penyimpanan.",
+      priority: "normal",
+      status: "resolved",
+      channel: "instagram",
+      category: "Produk",
+      policy: "SLA Standar",
+      age: 30,
+      firstResponse: 20,
+      resolved: 180,
+      escalation: 0,
+      rating: 5,
+    },
+    {
+      subject: "[Uji coba] Sinkronisasi WhatsApp terputus",
+      description: "Pesan baru tidak masuk selama beberapa menit.",
+      priority: "high",
+      status: "resolved",
+      channel: "whatsapp",
+      category: "Teknis",
+      policy: "SLA Prioritas Tinggi",
+      age: 24,
+      firstResponse: 8,
+      resolved: 95,
+      escalation: 1,
+      rating: 4,
+    },
+    {
+      subject: "[Uji coba] Permintaan koreksi alamat faktur",
+      description: "Alamat faktur lama harus diganti menjadi alamat kantor baru.",
+      priority: "normal",
+      status: "closed",
+      channel: "email",
+      category: "Tagihan",
+      policy: "SLA Standar",
+      age: 48,
+      firstResponse: 25,
+      resolved: 210,
+      escalation: 0,
+      rating: 5,
+    },
+    {
+      subject: "[Uji coba] Produk rusak saat diterima",
+      description: "Satu unit mengalami kerusakan pada bagian pengiriman.",
+      priority: "high",
+      status: "resolved",
+      channel: "whatsapp",
+      category: "Pengiriman",
+      policy: "SLA Prioritas Tinggi",
+      age: 36,
+      firstResponse: 14,
+      resolved: 130,
+      escalation: 1,
+      rating: 3,
+    },
+    {
+      subject: "[Uji coba] Panduan integrasi marketplace",
+      description: "Pelanggan membutuhkan langkah integrasi produk dan pesanan.",
+      priority: "low",
+      status: "closed",
+      channel: "sms",
+      category: "Produk",
+      policy: "SLA Standar",
+      age: 72,
+      firstResponse: 35,
+      resolved: 300,
+      escalation: 0,
+      rating: 4,
+    },
+  ];
+
+  const ticketIds: Array<{
+    id: string;
+    contactId: string;
+    spec: (typeof ticketSpecs)[number];
+    agentId: string;
+  }> = [];
+  for (let i = 0; i < ticketSpecs.length; i++) {
+    const spec = ticketSpecs[i];
+    const contactId = contactIds[i % contactIds.length];
+    const agentId = agentIds[i % agentIds.length] ?? ownerId;
+    if (!agentId) continue;
+
+    const { data: existing } = await supabase
+      .from("conversations")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .contains("metadata", { seed_key: HELPdesk_DEMO_SEED_KEY })
+      .eq("subject", spec.subject)
+      .maybeSingle();
+    let ticketId = existing?.id as string | undefined;
+    if (!ticketId) {
+      const createdAt = new Date(now - spec.age * 60 * 60 * 1000).toISOString();
+      const firstResponseAt = spec.firstResponse
+        ? new Date(now - (spec.age - spec.firstResponse / 60) * 60 * 60 * 1000).toISOString()
+        : null;
+      const resolvedAt = spec.resolved
+        ? new Date(now - (spec.age - spec.resolved / 60) * 60 * 60 * 1000).toISOString()
+        : null;
+      const { data, error } = await supabase
+        .from("conversations")
+        .insert({
+          workspace_id: workspaceId,
+          contact_id: contactId,
+          assigned_to: agentId,
+          subject: spec.subject,
+          description: spec.description,
+          status: spec.status,
+          priority: spec.priority,
+          channel: spec.channel,
+          ticket_category_id: categoryIds.get(spec.category) ?? null,
+          ticket_type: spec.category === "Teknis" ? "incident" : "question",
+          escalation_level: spec.escalation,
+          tags: ["demo", "ujicoba", spec.category.toLowerCase()],
+          custom_fields: { seed_source: "helpdesk-demo" },
+          metadata: { seed_key: HELPdesk_DEMO_SEED_KEY, source: "demo" },
+          is_demo: true,
+          first_response_at: firstResponseAt,
+          resolved_at: resolvedAt,
+          last_message_at: new Date(now - Math.max(1, i * 2) * 60 * 60 * 1000).toISOString(),
+          last_message_preview: spec.description,
+          created_at: createdAt,
+          updated_at: createdAt,
+        })
+        .select("id")
+        .single();
+      if (!error && data?.id) {
+        ticketId = data.id;
+        created.tickets += 1;
+      }
+    }
+    if (!ticketId) continue;
+    ticketIds.push({ id: ticketId, contactId, spec, agentId });
+
+    const policyId = policyIds.get(spec.policy);
+    if (policyId) {
+      const { data: existingSla } = await supabase
+        .from("ticket_sla_tracking")
+        .select("id")
+        .eq("ticket_id", ticketId)
+        .maybeSingle();
+      if (!existingSla) {
+        const policy = policySpecs.find((item) => item.name === spec.policy)!;
+        const createdAt = new Date(now - spec.age * 60 * 60 * 1000);
+        const isResolved = spec.status === "resolved" || spec.status === "closed";
+        const resolutionDueAt = new Date(createdAt.getTime() + policy.resolution * 60 * 1000);
+        const firstDueAt = new Date(createdAt.getTime() + policy.first * 60 * 1000);
+        const breached = !isResolved && resolutionDueAt.getTime() < now;
+        const { error } = await supabase.from("ticket_sla_tracking").insert({
+          workspace_id: workspaceId,
+          ticket_id: ticketId,
+          sla_policy_id: policyId,
+          first_response_due_at: firstDueAt.toISOString(),
+          next_response_due_at: new Date(
+            createdAt.getTime() + policy.response * 60 * 1000,
+          ).toISOString(),
+          resolution_due_at: resolutionDueAt.toISOString(),
+          first_response_breached: false,
+          resolution_breached: breached,
+          paused: spec.status === "pending",
+          total_pause_seconds: spec.status === "pending" ? 1800 : 0,
+          last_escalation_level: spec.escalation,
+        });
+        if (!error) created.sla_tracking += 1;
+      }
+    }
+
+    if (spec.escalation > 0) {
+      const { data: existingEscalation } = await supabase
+        .from("ticket_escalations")
+        .select("id")
+        .eq("ticket_id", ticketId)
+        .limit(1)
+        .maybeSingle();
+      if (!existingEscalation) {
+        const { error } = await supabase.from("ticket_escalations").insert({
+          workspace_id: workspaceId,
+          ticket_id: ticketId,
+          level: spec.escalation,
+          reason:
+            spec.priority === "urgent"
+              ? "SLA mendesak berisiko terlewat"
+              : "Prioritas tiket mengalami eskalasi",
+          escalated_to: agentId,
+          auto: true,
+          resolved_at:
+            spec.status === "resolved" || spec.status === "closed"
+              ? new Date(now - 2 * 60 * 60 * 1000).toISOString()
+              : null,
+          created_by: ownerId,
+        });
+        if (!error) created.escalations += 1;
+      }
+    }
+
+    const { count: messageCount } = await supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("conversation_id", ticketId)
+      .eq("is_demo", true);
+    if (!messageCount) {
+      const createdAt = new Date(now - spec.age * 60 * 60 * 1000).toISOString();
+      const messages = [
+        {
+          workspace_id: workspaceId,
+          conversation_id: ticketId,
+          direction: "inbound",
+          body: spec.description,
+          status: "delivered",
+          is_demo: true,
+          created_at: createdAt,
+        },
+        {
+          workspace_id: workspaceId,
+          conversation_id: ticketId,
+          direction: "outbound",
+          body: "Terima kasih, tim kami sudah menerima laporan Anda dan sedang memeriksanya.",
+          status: "sent",
+          sent_by: agentId,
+          is_demo: true,
+          created_at: new Date(now - (spec.age - 0.25) * 60 * 60 * 1000).toISOString(),
+        },
+      ];
+      const { data: insertedMessages, error } = await supabase
+        .from("messages")
+        .insert(messages)
+        .select("id");
+      if (!error) created.messages += insertedMessages?.length ?? 0;
+    }
+  }
+
+  const { data: existingSurvey } = await supabase
+    .from("csat_surveys")
+    .select("id")
+    .eq("workspace_id", workspaceId)
+    .eq("name", "Survei Kepuasan Dukungan")
+    .maybeSingle();
+  let surveyId = existingSurvey?.id as string | undefined;
+  if (!surveyId) {
+    const { data, error } = await supabase
+      .from("csat_surveys")
+      .insert({
+        workspace_id: workspaceId,
+        name: "Survei Kepuasan Dukungan",
+        description: "Survei contoh untuk tiket yang telah diselesaikan",
+        question: "Bagaimana Anda menilai pengalaman dukungan ini?",
+        survey_type: "csat",
+        scale: "stars_5",
+        channel: "whatsapp",
+        send_on: "resolved",
+        delay_minutes: 0,
+        is_active: true,
+        questions: [
+          {
+            id: "rating",
+            type: "stars_5",
+            label: "Bagaimana Anda menilai pengalaman dukungan ini?",
+            required: true,
+          },
+        ],
+        thank_you_message: "Terima kasih atas masukan Anda.",
+        created_by: ownerId,
+      })
+      .select("id")
+      .single();
+    if (!error && data?.id) {
+      surveyId = data.id;
+      created.surveys += 1;
+    }
+  }
+
+  if (surveyId) {
+    for (const ticket of ticketIds) {
+      if (ticket.spec.rating === null) continue;
+      const { data: existingResponse } = await supabase
+        .from("csat_responses")
+        .select("id")
+        .eq("workspace_id", workspaceId)
+        .eq("ticket_id", ticket.id)
+        .contains("metadata", { seed_key: HELPdesk_DEMO_SEED_KEY })
+        .maybeSingle();
+      if (existingResponse) continue;
+      const rating = ticket.spec.rating;
+      const comments: Record<number, string> = {
+        5: "Respons cepat dan solusinya jelas.",
+        4: "Pelayanan baik, masalah terselesaikan dengan rapi.",
+        3: "Solusi berhasil, tetapi proses menunggu cukup lama.",
+      };
+      const { error } = await supabase.from("csat_responses").insert({
+        workspace_id: workspaceId,
+        survey_id: surveyId,
+        ticket_id: ticket.id,
+        contact_id: ticket.contactId,
+        agent_id: ticket.agentId,
+        rating,
+        nps_score: rating === 5 ? 10 : rating === 4 ? 8 : 7,
+        ces_score: rating === 5 ? 7 : rating === 4 ? 6 : 4,
+        score_type: "csat",
+        comment: comments[rating],
+        sentiment: rating >= 4 ? "positive" : "neutral",
+        is_published: true,
+        submitted_at: new Date(
+          now - ticket.spec.age * 60 * 60 * 1000 + 60 * 60 * 1000,
+        ).toISOString(),
+        metadata: { seed_key: HELPdesk_DEMO_SEED_KEY, source: "demo" },
+      });
+      if (!error) created.responses += 1;
+    }
+  }
+
+  return created;
+}
 
 export const seedDemoData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -835,43 +1425,43 @@ export const seedDemoData = createServerFn({ method: "POST" })
     if (!isServerDemoMode()) {
       return {
         ok: false,
-        created: { contacts: 0 },
-        skipped: { contacts: 0 },
+        created: { contacts: 0, tickets: 0, sla: 0, escalations: 0, responses: 0 },
+        skipped: { contacts: 0, tickets: 0, sla: 0, escalations: 0, responses: 0 },
         message: DEMO_SEED_DISABLED_MESSAGE,
       };
     }
-    const created: Record<string, number> = { contacts: 0 };
-    const skipped: Record<string, number> = { contacts: 0 };
-
-    for (const c of SAMPLE_CONTACTS) {
-      try {
-        const { data: existing } = await context.supabase
-          .from("contacts")
-          .select("id")
-          .eq("email", c.email)
-          .maybeSingle();
-        if (existing) {
-          skipped.contacts += 1;
-          continue;
-        }
-        const wsId = await resolveWorkspaceId(context.supabase, context.userId);
-        const { error } = await (context.supabase as any).from("contacts").insert({
-          ...c,
-          owner_id: context.userId,
-          workspace_id: wsId,
-        });
-        if (!error) created.contacts += 1;
-        else skipped.contacts += 1;
-      } catch {
-        skipped.contacts += 1;
-      }
+    const wsId = await resolveWorkspaceId(context.supabase, context.userId);
+    if (!wsId) {
+      return {
+        ok: false,
+        created: {},
+        skipped: {},
+        message: "Workspace aktif tidak ditemukan.",
+      };
     }
+    const seeded = await seedHelpdeskDemoData(context.supabase, wsId, context.userId);
+    const created = {
+      contacts: seeded.contacts,
+      tickets: seeded.tickets,
+      sla: seeded.sla_tracking,
+      escalations: seeded.escalations,
+      responses: seeded.responses,
+    };
+    const skipped = {
+      contacts: SAMPLE_HELPDESK_CONTACTS.length - seeded.contacts,
+      tickets: 8 - seeded.tickets,
+      sla: 8 - seeded.sla_tracking,
+      escalations: 5 - seeded.escalations,
+      responses: 5 - seeded.responses,
+    };
 
     return {
       ok: true,
       created,
       skipped,
-      message: `Seeded ${created.contacts} demo contacts (${skipped.contacts} already existed).`,
+      message:
+        `Data uji coba dibuat: ${created.contacts} pelanggan, ${created.tickets} tiket, ` +
+        `${created.sla} tracking SLA, ${created.escalations} eskalasi, dan ${created.responses} kepuasan pelanggan.`,
     };
   });
 
@@ -1076,32 +1666,27 @@ export const runOneClickInstall = createServerFn({ method: "POST" })
         detail: "Skipped — sample data is disabled in production mode",
       });
     } else if (data.seed_demo) {
-      let created = 0;
       const ownerId = data.admin_user_id ?? null;
       const wsId = ownerId ? await resolveWorkspaceId(supabaseAdmin, ownerId) : null;
-      for (const c of SAMPLE_CONTACTS) {
-        try {
-          const { data: existing } = await (supabaseAdmin as any)
-            .from("contacts")
-            .select("id")
-            .eq("email", c.email)
-            .maybeSingle();
-          if (!existing) {
-            const { error } = await (supabaseAdmin as any)
-              .from("contacts")
-              .insert({ ...c, owner_id: ownerId, workspace_id: wsId });
-            if (!error) created += 1;
-          }
-        } catch {
-          /* ignore */
-        }
+      if (!wsId) {
+        steps.push({
+          id: "seed",
+          label: "Demo data",
+          status: "warn",
+          detail: "Workspace aktif tidak ditemukan",
+        });
+      } else {
+        const seeded = await seedHelpdeskDemoData(supabaseAdmin, wsId, ownerId);
+        steps.push({
+          id: "seed",
+          label: "Demo data",
+          status: "pass",
+          detail:
+            `Data uji coba: ${seeded.contacts} pelanggan, ${seeded.tickets} tiket, ` +
+            `${seeded.sla_tracking} tracking SLA, ${seeded.escalations} eskalasi, ` +
+            `dan ${seeded.responses} respons kepuasan pelanggan`,
+        });
       }
-      steps.push({
-        id: "seed",
-        label: "Demo data",
-        status: "pass",
-        detail: `Seeded ${created} demo contacts`,
-      });
     }
 
     // 3. Config health

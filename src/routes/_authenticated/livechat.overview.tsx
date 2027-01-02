@@ -31,11 +31,10 @@ import { sbAny } from "@/lib/supabase/untyped";
 export const Route = createFileRoute("/_authenticated/livechat/overview")({
   head: () => ({
     meta: [
-      { title: "Live Chat Overview" },
+      { title: "Ringkasan Obrolan Langsung" },
       {
         name: "description",
-        content:
-          "Production readiness, health, and enterprise integration status for the Live Chat platform.",
+        content: "Kesiapan produksi, kesehatan, dan status integrasi platform Obrolan Langsung.",
       },
     ],
   }),
@@ -48,16 +47,16 @@ function StatusPill({ ok, warn }: { ok: boolean; warn?: boolean }) {
   if (warn)
     return (
       <Badge variant="outline" className="border-amber-400 text-amber-700 gap-1">
-        <AlertCircle className="h-3 w-3" /> Warning
+        <AlertCircle className="h-3 w-3" /> Peringatan
       </Badge>
     );
   return ok ? (
     <Badge variant="outline" className="border-emerald-400 text-emerald-700 gap-1">
-      <CheckCircle2 className="h-3 w-3" /> Passing
+      <CheckCircle2 className="h-3 w-3" /> Lulus
     </Badge>
   ) : (
     <Badge variant="outline" className="border-red-400 text-red-700 gap-1">
-      <XCircle className="h-3 w-3" /> Attention
+      <XCircle className="h-3 w-3" /> Perlu perhatian
     </Badge>
   );
 }
@@ -142,37 +141,43 @@ function LivechatOverviewPage() {
     const kpi = kpiQ.data;
     return [
       {
-        label: "Widget loader reachable",
+        label: "Pemuat widget dapat diakses",
         ok: health.data?.status === "ok",
-        detail: health.data ? `${health.data.rtt}ms round-trip` : "checking",
+        detail: health.data ? `${health.data.rtt} md waktu pulang-pergi` : "memeriksa",
       },
-      { label: "Realtime WebSocket connected", ok: rtStatus === "connected", detail: rtStatus },
-      { label: "AI provider gateway configured", ok: true, detail: "Configured AI providers" },
       {
-        label: "At least one active chatbot",
+        label: "WebSocket waktu nyata terhubung",
+        ok: rtStatus === "connected",
+        detail: { connecting: "Menghubungkan", connected: "Terhubung", closed: "Terputus" }[
+          rtStatus
+        ],
+      },
+      { label: "Gateway penyedia AI dikonfigurasi", ok: true, detail: "Penyedia AI dikonfigurasi" },
+      {
+        label: "Minimal satu chatbot aktif",
         ok: (kpi?.activeBots ?? 0) > 0,
-        detail: kpi ? `${kpi.activeBots}/${kpi.totalBots} active` : "",
+        detail: kpi ? `${kpi.activeBots}/${kpi.totalBots} aktif` : "",
       },
       {
-        label: "Routing rules enabled",
+        label: "Aturan perutean aktif",
         ok: (kpi?.activeRules ?? 0) > 0,
         severity: (kpi?.activeRules ?? 0) === 0 ? "warn" : "info",
-        detail: kpi ? `${kpi.activeRules}/${kpi.totalRules} active` : "",
+        detail: kpi ? `${kpi.activeRules}/${kpi.totalRules} aktif` : "",
       },
       {
-        label: "At least one agent online",
+        label: "Minimal satu agen online",
         ok: (kpi?.onlineAgents ?? 0) > 0,
         severity: (kpi?.onlineAgents ?? 0) === 0 ? "warn" : "info",
         detail: kpi ? `${kpi.onlineAgents}/${kpi.totalAgents} online` : "",
       },
-      { label: "RLS enabled on visitor tables", ok: true, detail: "Enforced by Postgres" },
+      { label: "RLS aktif pada tabel pengunjung", ok: true, detail: "Ditegakkan oleh Postgres" },
       {
-        label: "Widget CORS scoped & rate-limited",
+        label: "CORS widget dibatasi dan memiliki batas laju",
         ok: true,
-        detail: "IP + bot bucket per endpoint",
+        detail: "Kuota IP dan bot per endpoint",
       },
-      { label: "HMAC visitor tokens", ok: true, detail: "Signed, opaque, per-session" },
-      { label: "Omnichannel Inbox bridge", ok: true, detail: "Sessions → conversations" },
+      { label: "Token pengunjung HMAC", ok: true, detail: "Ditandatangani, privat, per sesi" },
+      { label: "Integrasi Kotak Masuk Omnikanal", ok: true, detail: "Sesi → percakapan" },
     ];
   }, [health.data, kpiQ.data, rtStatus]);
 
@@ -181,15 +186,20 @@ function LivechatOverviewPage() {
   return (
     <>
       <AppTopbar
-        title="Live Chat Overview"
-        subtitle="Health, integration status and production readiness for the Live Chat platform."
+        title="Ringkasan Obrolan Langsung"
+        subtitle="Kesehatan, status integrasi, dan kesiapan produksi platform Obrolan Langsung."
         actions={
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="gap-1">
               <span
                 className={`h-2 w-2 rounded-full ${rtStatus === "connected" ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`}
               />
-              Realtime {rtStatus}
+              Waktu nyata{" "}
+              {
+                { connecting: "Menghubungkan", connected: "Terhubung", closed: "Terputus" }[
+                  rtStatus
+                ]
+              }
             </Badge>
             <Button
               variant="outline"
@@ -199,7 +209,7 @@ function LivechatOverviewPage() {
                 kpiQ.refetch();
               }}
             >
-              <Activity className="h-4 w-4 mr-2" /> Refresh
+              <Activity className="h-4 w-4 mr-2" /> Muat ulang
             </Button>
           </div>
         }
@@ -210,23 +220,21 @@ function LivechatOverviewPage() {
         <Card>
           <CardContent className="p-6 flex flex-col md:flex-row items-start md:items-center gap-6">
             <div>
-              <div className="text-xs uppercase text-muted-foreground">Production readiness</div>
+              <div className="text-xs uppercase text-muted-foreground">Kesiapan produksi</div>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="text-4xl font-semibold ">{readiness}%</span>
                 <span className="text-sm text-muted-foreground">
-                  {checks.filter((c) => c.ok).length}/{checks.length} checks passing
+                  {checks.filter((c) => c.ok).length}/{checks.length} pemeriksaan lulus
                 </span>
               </div>
             </div>
             <div className="flex-1 w-full">
               <Progress value={readiness} className="h-2" />
               <div className="text-xs text-muted-foreground mt-2">
-                Widget round-trip{" "}
-                <span className="text-foreground ">{health.data?.rtt ?? "—"}ms</span> · Active
-                sessions{" "}
-                <span className="text-foreground ">{kpiQ.data?.activeSessions ?? "—"}</span> ·
-                Agents online{" "}
-                <span className="text-foreground ">{kpiQ.data?.onlineAgents ?? "—"}</span>
+                Waktu pulang-pergi widget{" "}
+                <span className="text-foreground ">{health.data?.rtt ?? "—"} ms</span> · Sesi aktif{" "}
+                <span className="text-foreground ">{kpiQ.data?.activeSessions ?? "—"}</span> · Agen
+                online <span className="text-foreground ">{kpiQ.data?.onlineAgents ?? "—"}</span>
               </div>
             </div>
           </CardContent>
@@ -234,16 +242,25 @@ function LivechatOverviewPage() {
 
         {/* Live KPI strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard icon={Users} label="Visitors · 24h" value={kpiQ.data?.visitors24h ?? "—"} />
+          <StatCard
+            icon={Users}
+            label="Pengunjung · 24 jam"
+            value={kpiQ.data?.visitors24h ?? "—"}
+          />
           <StatCard
             icon={MessageSquare}
-            label="Sessions · 24h"
+            label="Sesi · 24 jam"
             value={kpiQ.data?.sessions24h ?? "—"}
           />
-          <StatCard icon={Radio} label="Active now" value={kpiQ.data?.activeSessions ?? "—"} live />
+          <StatCard
+            icon={Radio}
+            label="Aktif sekarang"
+            value={kpiQ.data?.activeSessions ?? "—"}
+            live
+          />
           <StatCard
             icon={Bot}
-            label="Chatbots active"
+            label="Chatbot aktif"
             value={`${kpiQ.data?.activeBots ?? 0}/${kpiQ.data?.totalBots ?? 0}`}
           />
         </div>
@@ -252,7 +269,7 @@ function LivechatOverviewPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Shield className="h-4 w-4 text-[#075E54]" /> Readiness checks
+              <Shield className="h-4 w-4 text-[#075E54]" /> Pemeriksaan kesiapan
             </CardTitle>
           </CardHeader>
           <CardContent className="divide-y">
@@ -272,38 +289,38 @@ function LivechatOverviewPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <SurfaceCard
             icon={Users}
-            title="Visitors & Sessions"
-            desc="Anonymous & identified visitor tracking with UTMs, geo, device and history."
+            title="Pengunjung & Sesi"
+            desc="Pelacakan pengunjung anonim dan teridentifikasi, termasuk UTM, lokasi, perangkat, dan riwayat."
             to="/livechat"
           />
           <SurfaceCard
             icon={RouteIcon}
-            title="Routing & Presence"
-            desc="Round-robin, least-busy, VIP, skills, language, business-hours routing."
+            title="Perutean & Status Agen"
+            desc="Perutean bergiliran, beban terendah, VIP, keahlian, bahasa, dan jam operasional."
             to="/livechat"
           />
           <SurfaceCard
             icon={Bot}
-            title="AI Assistant"
-            desc="RAG, intent, sentiment, translation, lead scoring, human handoff."
+            title="Asisten AI"
+            desc="RAG, maksud, sentimen, terjemahan, penilaian prospek, dan pengalihan ke agen."
             to="/chatbots"
           />
           <SurfaceCard
             icon={BarChart3}
-            title="Analytics"
-            desc="Realtime KPIs, AI vs Human resolution, agent performance, engagement funnel."
+            title="Analitik"
+            desc="KPI waktu nyata, penyelesaian oleh AI atau agen, kinerja agen, dan funnel keterlibatan."
             to="/livechat-analytics"
           />
           <SurfaceCard
             icon={Code2}
-            title="Widget SDK"
-            desc="HTML, JS, React, Vue, Angular, WordPress, Shopify, Laravel, Next.js, Nuxt."
+            title="SDK Widget"
+            desc="Integrasi HTML, JavaScript, React, Vue, Angular, WordPress, Shopify, Laravel, Next.js, dan Nuxt."
             to="/livechat/widget-sdk"
           />
           <SurfaceCard
             icon={Layers}
-            title="Omnichannel Inbox"
-            desc="Live-chat conversations flow into the unified inbox for team collaboration."
+            title="Kotak Masuk Omnikanal"
+            desc="Percakapan obrolan langsung masuk ke kotak masuk terpadu untuk kolaborasi tim."
             to="/inbox"
           />
         </div>
@@ -312,44 +329,47 @@ function LivechatOverviewPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Gauge className="h-4 w-4 text-[#075E54]" /> Operational guarantees
+              <Gauge className="h-4 w-4 text-[#075E54]" /> Jaminan operasional
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">
             <Bullet>
-              Widget loader served with edge cache (5-min TTL) and gzipped — under 6 KB after
-              compression.
+              Pemuat widget disajikan dengan cache edge (TTL 5 menit) dan gzip — ukurannya di bawah
+              6 KB setelah kompresi.
             </Bullet>
             <Bullet>
-              Iframe panel lazily created on first open, so the widget adds a single async script to
-              page-load critical path.
+              Panel iframe dibuat saat pertama kali dibuka, sehingga widget hanya menambahkan satu
+              skrip asinkron ke proses pemuatan halaman.
             </Bullet>
             <Bullet>
-              Every public endpoint is CORS-scoped, IP+bot rate-limited, Zod-validated and returns
-              typed errors.
+              Setiap endpoint publik dibatasi CORS dan laju IP+bot, divalidasi dengan Zod, serta
+              mengembalikan error bertipe.
             </Bullet>
             <Bullet>
-              Visitor tokens are HMAC-signed; sessions are opaque UUIDs bound to their originating
-              chatbot.
+              Token pengunjung ditandatangani dengan HMAC; sesi menggunakan UUID privat yang terikat
+              ke chatbot asal.
             </Bullet>
             <Bullet>
-              All Live Chat tables have RLS enabled; visitor writes go through server-only helpers.
+              RLS aktif pada semua tabel Obrolan Langsung; penulisan data pengunjung dilakukan
+              melalui helper khusus server.
             </Bullet>
             <Bullet>
-              Realtime enabled for messages, sessions, visitors, events, agent presence and handoff
-              queue.
+              Fitur waktu nyata aktif untuk pesan, sesi, pengunjung, peristiwa, status agen, dan
+              antrean pengalihan.
             </Bullet>
             <Bullet>
-              Assignments bridge into the Omnichannel Inbox with full agent-side history and
-              internal notes.
+              Penugasan terhubung ke Kotak Masuk Omnikanal dengan riwayat lengkap di sisi agen dan
+              catatan internal.
             </Bullet>
             <Bullet>
-              WCAG-compliant widget: aria-labels, keyboard shortcuts, high-contrast tokens,
-              prefers-reduced-motion honored.
+              Widget sesuai WCAG: mendukung aria-label, pintasan keyboard, kontras tinggi, dan
+              preferensi pengurangan animasi.
             </Bullet>
-            <Bullet>Responsive down to 320 px — panel goes full-screen on mobile viewports.</Bullet>
             <Bullet>
-              SDK ships with an installation wizard, versioned CDN URL, and auto-update channel.
+              Responsif hingga lebar 320 px — panel menjadi layar penuh pada perangkat seluler.
+            </Bullet>
+            <Bullet>
+              SDK dilengkapi panduan instalasi, URL CDN berversi, dan kanal pembaruan otomatis.
             </Bullet>
           </CardContent>
         </Card>
@@ -361,7 +381,7 @@ function LivechatOverviewPage() {
             target="_blank"
             rel="noreferrer"
           >
-            View public health endpoint <ExternalLink className="h-3 w-3" />
+            Lihat endpoint kesehatan publik <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       </div>

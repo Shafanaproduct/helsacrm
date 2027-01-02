@@ -97,7 +97,7 @@ const STATUSES = ["active", "prospect", "customer", "partner", "vendor", "inacti
 const industryLabel = (industry: string) => {
   const labels: Record<string, string> = {
     Software: "Perangkat Lunak",
-    "E-commerce": "Niaga Elektronik",
+    "E-commerce": "Marketplace",
     Retail: "Ritel",
     Manufacturing: "Manufaktur",
     Healthcare: "Kesehatan",

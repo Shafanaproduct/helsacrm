@@ -15,6 +15,7 @@ import {
   aiSuggestReply,
   aiTriageTicket,
 } from "@/lib/helpdesk/helpdesk.functions";
+import { enqueueTicket, listQueues } from "@/lib/helpdesk/organization.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +55,7 @@ import {
   MessageSquare,
   Bot,
   ArrowLeft,
+  Inbox,
 } from "lucide-react";
 import { CollaborationPanel } from "@/components/helpdesk/CollaborationPanel";
 import { AiHelpdeskPanel } from "@/components/helpdesk/AiHelpdeskPanel";
@@ -110,6 +112,8 @@ function TicketDetail() {
   const agentsFn = useServerFn(listAgents);
   const suggestFn = useServerFn(aiSuggestReply);
   const triageFn = useServerFn(aiTriageTicket);
+  const queuesFn = useServerFn(listQueues);
+  const enqueueFn = useServerFn(enqueueTicket);
 
   const { data, isLoading } = useQuery({
     queryKey: ["helpdesk-ticket", id],
@@ -125,10 +129,16 @@ function TicketDetail() {
     queryKey: ["helpdesk-agents"],
     queryFn: () => agentsFn(),
   });
+  const queuesQuery = useQuery({
+    queryKey: ["support-queues"],
+    queryFn: () => queuesFn(),
+  });
 
   const [body, setBody] = useState("");
   const [isInternal, setIsInternal] = useState(false);
   const [escalateOpen, setEscalateOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [queueId, setQueueId] = useState("");
   const [reason, setReason] = useState("");
 
   const reply = useMutation({
@@ -180,6 +190,20 @@ function TicketDetail() {
       toast.success("Triase AI diterapkan");
       qc.invalidateQueries({ queryKey: ["helpdesk-ticket", id] });
     },
+  });
+  const routeQueue = useMutation({
+    mutationFn: () => enqueueFn({ data: { queue_id: queueId, ticket_id: id, language: "id" } }),
+    onSuccess: (row) => {
+      toast.success(
+        row.status === "waiting"
+          ? "Tiket masuk antrean dan menunggu agen"
+          : "Tiket berhasil dirutekan ke agen",
+      );
+      setQueueOpen(false);
+      setQueueId("");
+      qc.invalidateQueries({ queryKey: ["queue-tickets"] });
+    },
+    onError: (e: Error) => toast.error(`Gagal merutekan tiket: ${e.message}`),
   });
   const suggest = useMutation({
     mutationFn: () => suggestFn({ data: { ticketId: id, tone: "friendly" } }),
@@ -273,6 +297,9 @@ function TicketDetail() {
                 </div>
               </div>
               <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => setQueueOpen(true)}>
+                  <Inbox className="h-4 w-4 " /> Masukkan ke antrean
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -592,6 +619,46 @@ function TicketDetail() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={queueOpen} onOpenChange={setQueueOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Masukkan tiket ke antrean</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>Antrean</Label>
+            <Select value={queueId} onValueChange={setQueueId}>
+              <SelectTrigger>
+                <SelectValue
+                  placeholder={queuesQuery.isLoading ? "Memuat antrean..." : "Pilih antrean"}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {(queuesQuery.data ?? [])
+                  .filter((queue) => queue.is_active)
+                  .map((queue) => (
+                    <SelectItem key={queue.id} value={queue.id}>
+                      {queue.name}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            {queuesQuery.isError && (
+              <p className="text-xs text-destructive">
+                Gagal memuat antrean: {queuesQuery.error.message}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setQueueOpen(false)}>
+              Batal
+            </Button>
+            <Button onClick={() => routeQueue.mutate()} disabled={!queueId || routeQueue.isPending}>
+              Masukkan ke antrean
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={escalateOpen} onOpenChange={setEscalateOpen}>
         <DialogContent>

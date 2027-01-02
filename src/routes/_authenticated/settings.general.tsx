@@ -24,6 +24,12 @@ import {
   removeBrandingAsset,
   BRANDING_ACCEPT,
 } from "@/lib/branding/upload";
+import { sbAny } from "@/lib/supabase/untyped";
+import {
+  DEFAULT_AUTO_RESOLVE_SETTINGS,
+  normalizeAutoResolveSettings,
+  type AutoResolveSettings,
+} from "@/lib/inbox/auto-resolve.server";
 
 export const Route = createFileRoute("/_authenticated/settings/general")({
   component: GeneralSettings,
@@ -50,6 +56,9 @@ function GeneralSettings() {
   const [description, setDescription] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [notifications, setNotifications] = useState(true);
+  const [autoResolve, setAutoResolve] = useState<AutoResolveSettings>(
+    DEFAULT_AUTO_RESOLVE_SETTINGS,
+  );
 
   useEffect(() => {
     if (!ws) return;
@@ -58,6 +67,20 @@ function GeneralSettings() {
     setAvatarUrl(ws.avatar_url ?? "");
     setNotifications(ws.notifications_enabled);
   }, [ws]);
+
+  useEffect(() => {
+    if (!ws?.id) return;
+    void sbAny(supabase)
+      .from("settings")
+      .select("value")
+      .eq("scope", "workspace")
+      .eq("workspace_id", ws.id)
+      .eq("key", "auto_resolve_conversations")
+      .maybeSingle()
+      .then(({ data }: { data: { value: unknown } | null }) => {
+        setAutoResolve(normalizeAutoResolveSettings(data?.value));
+      });
+  }, [ws?.id]);
 
   async function onSave(e: React.FormEvent) {
     e.preventDefault();
@@ -73,6 +96,25 @@ function GeneralSettings() {
         avatar_url: avatarUrl.trim() || null,
         notifications_enabled: notifications,
       });
+      const { error: autoResolveError } = await sbAny(supabase)
+        .from("settings")
+        .upsert(
+          {
+            scope: "workspace",
+            organization_id: null,
+            workspace_id: ws.id,
+            user_id: null,
+            key: "auto_resolve_conversations",
+            value: {
+              enabled: autoResolve.enabled,
+              timeout_minutes: autoResolve.timeout_minutes,
+              require_agent_response: true,
+            },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "scope,organization_id,workspace_id,user_id,key" },
+        );
+      if (autoResolveError) throw new Error(autoResolveError.message);
       toast.success("Workspace saved");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -152,6 +194,58 @@ function GeneralSettings() {
                 </p>
               )}
             </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Auto-resolve conversations</CardTitle>
+            <CardDescription>
+              Automatically resolve a conversation after the customer stops responding.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between rounded-control border p-3">
+              <div>
+                <Label htmlFor="auto-resolve" className="text-sm">
+                  Enable auto-resolve
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Resolve only when the last message came from an agent or bot.
+                </p>
+              </div>
+              <Switch
+                id="auto-resolve"
+                checked={autoResolve.enabled}
+                disabled={!canEdit}
+                onCheckedChange={(enabled) =>
+                  setAutoResolve((current) => ({ ...current, enabled }))
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="auto-resolve-hours">Inactive duration (hours)</Label>
+              <Input
+                id="auto-resolve-hours"
+                type="number"
+                min={1}
+                max={720}
+                value={Math.max(1, Math.round(autoResolve.timeout_minutes / 60))}
+                disabled={!canEdit}
+                onChange={(event) => {
+                  const hours = Number(event.target.value);
+                  if (!Number.isFinite(hours)) return;
+                  const safeHours = Math.min(720, Math.max(1, Math.round(hours)));
+                  setAutoResolve((current) => ({
+                    ...current,
+                    timeout_minutes: safeHours * 60,
+                  }));
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                The conversation will resolve after 6 hours of inactivity by default.
+              </p>
+            </div>
           </CardContent>
         </Card>
 

@@ -357,19 +357,19 @@ export function CustomReportBuilder({ workspaceId }: Props) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileBarChart className="h-4 w-4 text-primary" />
-              <h3 className="font-display font-semibold text-sm">Reports</h3>
+              <h3 className="font-display font-semibold text-sm">Laporan</h3>
             </div>
             <button
               onClick={openNew}
               className="inline-flex items-center gap-1 text-xs rounded-control bg-primary text-primary-foreground px-2.5 py-1.5 hover:opacity-90"
             >
-              <Plus className="h-3.5 w-3.5" /> New
+              <Plus className="h-3.5 w-3.5" /> Baru
             </button>
           </div>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search reports"
+            placeholder="Cari laporan"
             className="w-full rounded-control border border-border bg-background px-2.5 py-1.5 text-xs"
           />
           <div className="flex gap-1 text-xs">
@@ -446,7 +446,7 @@ export function CustomReportBuilder({ workspaceId }: Props) {
           ))}
           {filtered.length === 0 && (
             <li className="px-4 py-8 text-center text-xs text-muted-foreground">
-              No reports. Click <span className="font-medium">New</span> to build one.
+              Belum ada laporan. Klik <span className="font-medium">Baru</span> untuk membuat satu.
             </li>
           )}
         </ul>
@@ -457,12 +457,12 @@ export function CustomReportBuilder({ workspaceId }: Props) {
         {!creating ? (
           <div className="p-8 text-center text-sm text-muted-foreground flex flex-col items-center justify-center h-full gap-3">
             <FileBarChart className="h-12 w-12 opacity-20" />
-            <p>Select a report from the sidebar, or create a new one to start building.</p>
+            <p>Pilih laporan dari panel samping atau buat laporan baru untuk mulai menyusun.</p>
             <button
               onClick={openNew}
               className="mt-2 inline-flex items-center gap-1 text-sm rounded-control bg-primary text-primary-foreground px-3 py-1.5 hover:opacity-90"
             >
-              <Plus className="h-4 w-4" /> New report
+              <Plus className="h-4 w-4" /> Laporan baru
             </button>
           </div>
         ) : (
@@ -473,7 +473,7 @@ export function CustomReportBuilder({ workspaceId }: Props) {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Report name"
+                  placeholder="Nama laporan"
                   className="flex-1 min-w-0 rounded-control border border-border bg-background px-3 py-1.5 text-sm font-medium"
                 />
                 <VisibilityBadge value={visibility} onChange={setVisibility} />
@@ -484,14 +484,14 @@ export function CustomReportBuilder({ workspaceId }: Props) {
                   disabled={previewLoading}
                   className="inline-flex items-center gap-1 text-sm rounded-control border border-border px-3 py-1.5 hover:bg-surface-elevated disabled:opacity-50"
                 >
-                  <Eye className="h-4 w-4" /> {previewLoading ? "Running" : "Preview"}
+                  <Eye className="h-4 w-4" /> {previewLoading ? "Menjalankan" : "Pratinjau"}
                 </button>
                 <button
                   onClick={() => saveMut.mutate()}
                   disabled={!name || saveMut.isPending}
                   className="inline-flex items-center gap-1 text-sm rounded-control bg-primary text-primary-foreground px-3 py-1.5 hover:opacity-90 disabled:opacity-50"
                 >
-                  <Save className="h-4 w-4" /> Save
+                  <Save className="h-4 w-4" /> Simpan
                 </button>
                 {editing && (
                   <>

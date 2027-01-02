@@ -39,7 +39,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="crm" options={{ title: 'CRM', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />
       <Tabs.Screen name="sales" options={{ title: 'Penjualan', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />
       <Tabs.Screen name="ai" options={{ title: 'AI', tabBarIcon: ({ focused }) => <TabIcon label="✦" focused={focused} /> }} />
-      <Tabs.Screen name="commerce" options={{ title: 'Niaga', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />
+      <Tabs.Screen name="commerce" options={{ title: 'Marketplace', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />
       <Tabs.Screen name="workspaces" options={{ title: 'Ruang kerja', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />
       <Tabs.Screen name="security" options={{ title: 'Keamanan', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />
       <Tabs.Screen name="more" options={{ title: 'Lainnya', tabBarIcon: ({ focused }) => <TabIcon label="●" focused={focused} /> }} />

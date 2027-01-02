@@ -12,10 +12,10 @@ interface Props {
 type Status = "pending" | "running" | "success" | "failed";
 
 const STATUS_LABEL: Record<Status, string> = {
-  pending: "Pending",
-  running: "Running",
-  success: "Ready",
-  failed: "Failed",
+  pending: "Menunggu",
+  running: "Berjalan",
+  success: "Siap",
+  failed: "Gagal",
 };
 
 function StatusBadge({ status }: { status: Status }) {
@@ -67,8 +67,8 @@ export function DownloadCenter({ workspaceId }: Props) {
       <div className="p-4 border-b border-border flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <Download className="h-4 w-4 text-primary" />
-          <h3 className="font-display font-semibold">Download Center</h3>
-          <span className="text-xs text-muted-foreground">Recent report generations</span>
+          <h3 className="font-display font-semibold">Pusat Unduhan</h3>
+          <span className="text-xs text-muted-foreground">Hasil laporan terbaru</span>
         </div>
         <div className="flex items-center gap-1">
           {(["all", "success", "running", "pending", "failed"] as const).map((s) => (
@@ -83,7 +83,7 @@ export function DownloadCenter({ workspaceId }: Props) {
           <button
             onClick={() => refetch()}
             className="p-1.5 rounded-control hover:bg-surface-elevated"
-            title="Refresh"
+            title="Muat ulang"
           >
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </button>
@@ -94,20 +94,20 @@ export function DownloadCenter({ workspaceId }: Props) {
         <table className="w-full text-sm">
           <thead className="text-xs text-muted-foreground bg-surface-elevated/40">
             <tr>
-              <th className="text-left px-4 py-2 font-medium">Report</th>
+              <th className="text-left px-4 py-2 font-medium">Laporan</th>
               <th className="text-left px-4 py-2 font-medium">Status</th>
               <th className="text-left px-4 py-2 font-medium">Format</th>
-              <th className="text-left px-4 py-2 font-medium">Size</th>
-              <th className="text-left px-4 py-2 font-medium">Started</th>
-              <th className="text-left px-4 py-2 font-medium">Duration</th>
-              <th className="text-right px-4 py-2 font-medium">Action</th>
+              <th className="text-left px-4 py-2 font-medium">Ukuran</th>
+              <th className="text-left px-4 py-2 font-medium">Dimulai</th>
+              <th className="text-left px-4 py-2 font-medium">Durasi</th>
+              <th className="text-right px-4 py-2 font-medium">Tindakan</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {isLoading && (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
-                  Loading report runs
+                  Memuat eksekusi laporan
                 </td>
               </tr>
             )}
@@ -115,7 +115,7 @@ export function DownloadCenter({ workspaceId }: Props) {
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                   <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  No report runs yet. Scheduled reports will appear here once generated.
+                  Belum ada eksekusi laporan. Laporan terjadwal akan muncul setelah dibuat.
                 </td>
               </tr>
             )}

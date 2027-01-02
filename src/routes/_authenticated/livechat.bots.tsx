@@ -17,17 +17,17 @@ import { Bot, Inbox, Copy, ExternalLink, Search, MessageCircle } from "lucide-re
 export const Route = createFileRoute("/_authenticated/livechat/bots")({
   head: () => ({
     meta: [
-      { title: "Live Chat Bots" },
+      { title: "Bot Obrolan Langsung" },
       {
         name: "description",
         content:
-          "Enable or disable widget-enabled chatbots and inspect their inbox channel mapping.",
+          "Aktifkan atau nonaktifkan chatbot yang terhubung ke widget dan lihat pemetaan kanal kotak masuknya.",
       },
-      { property: "og:title", content: "Live Chat Bots" },
+      { property: "og:title", content: "Bot Obrolan Langsung" },
       {
         property: "og:description",
         content:
-          "Manage which website chatbots serve the Live Chat widget and how they map to inbox accounts.",
+          "Kelola chatbot situs yang melayani widget Obrolan Langsung dan pemetaannya ke akun kotak masuk.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -38,8 +38,8 @@ export const Route = createFileRoute("/_authenticated/livechat/bots")({
 
 function copy(value: string) {
   void navigator.clipboard.writeText(value).then(
-    () => toast.success("Copied"),
-    () => toast.error("Copy failed"),
+    () => toast.success("Berhasil disalin"),
+    () => toast.error("Gagal menyalin"),
   );
 }
 
@@ -55,7 +55,7 @@ function LiveChatBotsPage() {
     mutationFn: (v: { id: string; enabled: boolean }) =>
       bulkUpdateChatbotStatus({ data: { ids: [v.id], status: v.enabled ? "active" : "paused" } }),
     onSuccess: (_r, v) => {
-      toast.success(v.enabled ? "Bot enabled" : "Bot disabled");
+      toast.success(v.enabled ? "Bot diaktifkan" : "Bot dinonaktifkan");
       void qc.invalidateQueries({ queryKey: ["livechat-accounts", workspaceId] });
       void qc.invalidateQueries({ queryKey: ["chatbots"] });
     },
@@ -74,16 +74,16 @@ function LiveChatBotsPage() {
   return (
     <>
       <AppTopbar
-        title="Live Chat Bots"
-        subtitle="Enable or disable each widget-enabled chatbot and review how it maps to the omnichannel inbox."
+        title="Bot Obrolan Langsung"
+        subtitle="Aktifkan atau nonaktifkan chatbot widget dan periksa pemetaannya ke kotak masuk omnikanal."
         actions={
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="gap-1">
-              <MessageCircle className="h-3 w-3" /> {connectedCount} enabled
+              <MessageCircle className="h-3 w-3" /> {connectedCount} aktif
             </Badge>
             <Button asChild size="sm" variant="outline">
               <Link to="/chatbots">
-                <Bot className="h-4 w-4 mr-2" /> All chatbots
+                <Bot className="h-4 w-4 mr-2" /> Semua chatbot
               </Link>
             </Button>
           </div>
@@ -94,10 +94,10 @@ function LiveChatBotsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Search bots"
+            placeholder="Cari bot"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            aria-label="Search live chat bots"
+            aria-label="Cari bot obrolan langsung"
           />
         </div>
 
@@ -110,9 +110,9 @@ function LiveChatBotsPage() {
         ) : accounts.isError ? (
           <Card>
             <CardContent className="py-10 text-center space-y-3">
-              <p className="text-sm text-destructive">Could not load live chat bots.</p>
+              <p className="text-sm text-destructive">Bot obrolan langsung gagal dimuat.</p>
               <Button size="sm" variant="outline" onClick={() => void accounts.refetch()}>
-                Retry
+                Coba lagi
               </Button>
             </CardContent>
           </Card>
@@ -122,12 +122,12 @@ function LiveChatBotsPage() {
               <Bot className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
                 {q
-                  ? "No bots match your search."
-                  : "No chatbots yet. Create one to serve the Live Chat widget."}
+                  ? "Tidak ada bot yang cocok dengan pencarian Anda."
+                  : "Belum ada chatbot. Buat chatbot untuk widget Obrolan Langsung."}
               </p>
               <Button asChild size="sm">
                 <Link to="/chatbots">
-                  <Bot className="h-4 w-4 mr-2" /> Go to chatbots
+                  <Bot className="h-4 w-4 mr-2" /> Buka chatbot
                 </Link>
               </Button>
             </CardContent>
@@ -155,7 +155,7 @@ function LiveChatBotsPage() {
                               : "border-muted-foreground/40 text-muted-foreground"
                           }
                         >
-                          {enabled ? "Connected" : "Disabled"}
+                          {enabled ? "Terhubung" : "Nonaktif"}
                         </Badge>
                         {a.status_reason && (
                           <span className="text-xs text-muted-foreground">{a.status_reason}</span>
@@ -164,7 +164,7 @@ function LiveChatBotsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground">
-                        {enabled ? "Enabled" : "Disabled"}
+                        {enabled ? "Aktif" : "Nonaktif"}
                       </span>
                       <Switch
                         checked={enabled}
@@ -177,13 +177,13 @@ function LiveChatBotsPage() {
                   <CardContent className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
                       <Detail
-                        label="Inbox channel"
-                        value="Live Chat (webchat)"
+                        label="Kanal kotak masuk"
+                        value="Obrolan Langsung (webchat)"
                         icon={<Inbox className="h-3.5 w-3.5" />}
                       />
-                      <Detail label="Provider" value={a.provider} />
+                      <Detail label="Penyedia" value={a.provider} />
                       <Detail
-                        label="Inbox account id"
+                        label="ID akun kotak masuk"
                         value={a.id}
                         mono
                         action={
@@ -191,14 +191,14 @@ function LiveChatBotsPage() {
                             size="icon"
                             variant="outline"
                             onClick={() => copy(a.id)}
-                            aria-label="Copy inbox account id"
+                            aria-label="Salin ID akun kotak masuk"
                           >
                             <Copy className="h-3.5 w-3.5" />
                           </Button>
                         }
                       />
                       <Detail
-                        label="Chatbot id"
+                        label="ID chatbot"
                         value={botId}
                         mono
                         action={
@@ -206,7 +206,7 @@ function LiveChatBotsPage() {
                             size="icon"
                             variant="outline"
                             onClick={() => copy(botId)}
-                            aria-label="Copy chatbot id"
+                            aria-label="Salin ID chatbot"
                           >
                             <Copy className="h-3.5 w-3.5" />
                           </Button>
@@ -214,23 +214,23 @@ function LiveChatBotsPage() {
                       />
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Conversations from this bot are matched in the inbox via{" "}
+                      Percakapan dari bot ini dicocokkan di kotak masuk melalui{" "}
                       <code>metadata.chatbot_id</code>.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <Button asChild size="sm" variant="outline">
                         <Link to="/chatbots/$botId/widget-builder" params={{ botId }}>
-                          Widget builder
+                          Pembuat widget
                         </Link>
                       </Button>
                       <Button asChild size="sm" variant="outline">
                         <Link to="/chatbots/$botId" params={{ botId }}>
-                          <ExternalLink className="h-4 w-4 mr-2" /> Bot settings
+                          <ExternalLink className="h-4 w-4 mr-2" /> Pengaturan bot
                         </Link>
                       </Button>
                       <Button asChild size="sm" variant="ghost">
                         <Link to="/inbox" search={{ channels: "webchat", account: a.id }}>
-                          <Inbox className="h-4 w-4 mr-2" /> Open in inbox
+                          <Inbox className="h-4 w-4 mr-2" /> Buka di kotak masuk
                         </Link>
                       </Button>
                     </div>

@@ -75,11 +75,11 @@ type Props = {
   onDelete?: (conversationId: string) => void;
 };
 
-const priorityStyles: Record<string, string> = {
-  urgent: "text-red-500",
-  high: "text-orange-500",
-  normal: "text-transparent",
-  low: "text-transparent",
+const priorityStyles: Record<string, { icon: string; bar: string }> = {
+  urgent: { icon: "text-red-500", bar: "bg-red-500" },
+  high: { icon: "text-orange-500", bar: "bg-orange-500" },
+  normal: { icon: "text-sky-500", bar: "bg-sky-500" },
+  low: { icon: "text-slate-400", bar: "bg-slate-400" },
 };
 
 export function ConversationListItem({
@@ -182,6 +182,15 @@ export function ConversationListItem({
           isActive && "bg-muted/90",
         )}
       >
+        {priorityStyles[c.priority] && c.priority !== "low" && (
+          <span
+            className={cn(
+              "absolute inset-y-2 left-0 w-1 rounded-r-full",
+              priorityStyles[c.priority].bar,
+            )}
+            aria-hidden="true"
+          />
+        )}
         <div className="relative shrink-0">
           <Avatar className="h-9 w-9 sm:h-10 sm:w-10">
             <AvatarImage src={c.contact?.avatar_url ?? undefined} alt={name} />
@@ -222,7 +231,12 @@ export function ConversationListItem({
 
             {pinned && <Pin className="h-3 w-3 text-primary shrink-0" />}
             {starred && <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 shrink-0" />}
-            {c.priority === "urgent" && <AlertCircle className="h-3 w-3 text-red-500 shrink-0" />}
+            {(c.priority === "urgent" || c.priority === "high") && (
+              <AlertCircle
+                className={cn("h-3 w-3 shrink-0", priorityStyles[c.priority].icon)}
+                aria-label={c.priority === "urgent" ? "Prioritas mendesak" : "Prioritas tinggi"}
+              />
+            )}
             {openTaskCount > 0 && (
               <span
                 title={`${openTaskCount} tugas terbuka`}

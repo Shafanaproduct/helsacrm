@@ -127,9 +127,10 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="text-lg font-semibold">Marketing analytics</h2>
+          <h2 className="text-lg font-semibold">Analitik pemasaran</h2>
           <p className="text-sm text-muted-foreground">
-            Campaign performance, audience growth, revenue and A/B testing for the last {days} days.
+            Kinerja kampanye, pertumbuhan audiens, pendapatan, dan pengujian A/B selama {days} hari
+            terakhir.
           </p>
         </div>
         <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
@@ -137,12 +138,12 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="7">Last 7 days</SelectItem>
-            <SelectItem value="30">Last 30 days</SelectItem>
-            <SelectItem value="60">Last 60 days</SelectItem>
-            <SelectItem value="90">Last 90 days</SelectItem>
-            <SelectItem value="180">Last 6 months</SelectItem>
-            <SelectItem value="365">Last 12 months</SelectItem>
+            <SelectItem value="7">7 hari terakhir</SelectItem>
+            <SelectItem value="30">30 hari terakhir</SelectItem>
+            <SelectItem value="60">60 hari terakhir</SelectItem>
+            <SelectItem value="90">90 hari terakhir</SelectItem>
+            <SelectItem value="180">6 bulan terakhir</SelectItem>
+            <SelectItem value="365">12 bulan terakhir</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -151,34 +152,39 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
         <KpiCard
           icon={Send}
-          label="Sent"
+          label="Terkirim"
           value={fmtNum(t.sent)}
-          hint={`${t.campaigns} campaigns`}
+          hint={`${t.campaigns} kampanye`}
         />
         <KpiCard
           icon={CheckCircle2}
-          label="Delivered"
+          label="Diterima"
           value={fmtPct(t.deliveryRate)}
           hint={fmtNum(t.delivered)}
           tone="success"
         />
-        <KpiCard icon={Eye} label="Read rate" value={fmtPct(t.readRate)} hint={fmtNum(t.read)} />
+        <KpiCard
+          icon={Eye}
+          label="Tingkat dibaca"
+          value={fmtPct(t.readRate)}
+          hint={fmtNum(t.read)}
+        />
         <KpiCard
           icon={MessageCircle}
-          label="Response rate"
+          label="Tingkat respons"
           value={fmtPct(t.responseRate)}
           hint={fmtNum(t.replied)}
         />
         <KpiCard
           icon={MousePointerClick}
-          label="Click rate"
+          label="Tingkat klik"
           value={fmtPct(t.clickRate)}
           hint={fmtNum(t.clicked)}
         />
-        <KpiCard icon={Target} label="Conversion" value={fmtPct(t.conversionRate)} tone="success" />
+        <KpiCard icon={Target} label="Konversi" value={fmtPct(t.conversionRate)} tone="success" />
         <KpiCard
           icon={UserMinus}
-          label="Opt-out rate"
+          label="Tingkat berhenti berlangganan"
           value={fmtPct(t.optOutRate)}
           hint={fmtNum(t.optedOut)}
           tone={t.optOutRate > 2 ? "warning" : "default"}
@@ -187,19 +193,19 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
 
       <Tabs defaultValue="performance" className="w-full">
         <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
-          <TabsTrigger value="performance">Performance</TabsTrigger>
-          <TabsTrigger value="audience">Audience growth</TabsTrigger>
-          <TabsTrigger value="revenue">Revenue & ROI</TabsTrigger>
-          <TabsTrigger value="templates">Templates</TabsTrigger>
-          <TabsTrigger value="segments">Segments</TabsTrigger>
-          <TabsTrigger value="ab">A/B testing</TabsTrigger>
+          <TabsTrigger value="performance">Kinerja</TabsTrigger>
+          <TabsTrigger value="audience">Pertumbuhan audiens</TabsTrigger>
+          <TabsTrigger value="revenue">Pendapatan & ROI</TabsTrigger>
+          <TabsTrigger value="templates">Templat</TabsTrigger>
+          <TabsTrigger value="segments">Segmen</TabsTrigger>
+          <TabsTrigger value="ab">Pengujian A/B</TabsTrigger>
         </TabsList>
 
         {/* PERFORMANCE */}
         <TabsContent value="performance" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Delivery, reads & responses over time</CardTitle>
+              <CardTitle>Pengiriman, pembacaan, dan respons dari waktu ke waktu</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={320}>
@@ -228,28 +234,28 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                     dataKey="sent"
                     stroke={COLORS[0]}
                     fill="url(#g-sent)"
-                    name="Sent"
+                    name="Terkirim"
                   />
                   <Area
                     type="monotone"
                     dataKey="delivered"
                     stroke={COLORS[1]}
                     fill="url(#g-delivered)"
-                    name="Delivered"
+                    name="Diterima"
                   />
                   <Area
                     type="monotone"
                     dataKey="read"
                     stroke={COLORS[2]}
                     fill="url(#g-read)"
-                    name="Read"
+                    name="Dibaca"
                   />
                   <Area
                     type="monotone"
                     dataKey="replied"
                     stroke={COLORS[3]}
                     fill="url(#g-replied)"
-                    name="Replied"
+                    name="Ditanggapi"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -258,7 +264,7 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Rates over time</CardTitle>
+              <CardTitle>Tingkat dari waktu ke waktu</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={280}>
@@ -283,35 +289,35 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                     type="monotone"
                     dataKey="deliveryRate"
                     stroke={COLORS[1]}
-                    name="Delivery"
+                    name="Pengiriman"
                     dot={false}
                   />
                   <Line
                     type="monotone"
                     dataKey="readRate"
                     stroke={COLORS[2]}
-                    name="Read"
+                    name="Pembacaan"
                     dot={false}
                   />
                   <Line
                     type="monotone"
                     dataKey="responseRate"
                     stroke={COLORS[3]}
-                    name="Response"
+                    name="Respons"
                     dot={false}
                   />
                   <Line
                     type="monotone"
                     dataKey="clickRate"
                     stroke={COLORS[4]}
-                    name="Click"
+                    name="Klik"
                     dot={false}
                   />
                   <Line
                     type="monotone"
                     dataKey="optOutRate"
                     stroke={COLORS[5]}
-                    name="Opt-out"
+                    name="Berhenti berlangganan"
                     dot={false}
                   />
                 </LineChart>
@@ -322,28 +328,28 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Trophy className="h-4 w-4" /> Top campaigns
+                <Trophy className="h-4 w-4" /> Kampanye teratas
               </CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Campaign</TableHead>
+                    <TableHead>Kampanye</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Sent</TableHead>
-                    <TableHead className="text-right">Delivered</TableHead>
-                    <TableHead className="text-right">Read %</TableHead>
-                    <TableHead className="text-right">Response %</TableHead>
-                    <TableHead className="text-right">Click %</TableHead>
-                    <TableHead className="text-right">Opt-out %</TableHead>
+                    <TableHead className="text-right">Terkirim</TableHead>
+                    <TableHead className="text-right">Diterima</TableHead>
+                    <TableHead className="text-right">Dibaca %</TableHead>
+                    <TableHead className="text-right">Respons %</TableHead>
+                    <TableHead className="text-right">Klik %</TableHead>
+                    <TableHead className="text-right">Berhenti %</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.topCampaigns.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center text-muted-foreground">
-                        No campaigns in this range.
+                        Tidak ada kampanye dalam rentang ini.
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -373,24 +379,24 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <KpiCard
               icon={Users}
-              label="Active subscribers"
+              label="Pelanggan aktif"
               value={fmtNum(data.audienceTotals.activeSubscribers)}
             />
             <KpiCard
               icon={TrendingUp}
-              label="Opted in"
+              label="Berlangganan"
               value={fmtNum(data.audienceTotals.optedInPeriod)}
               tone="success"
             />
             <KpiCard
               icon={UserMinus}
-              label="Opted out"
+              label="Berhenti berlangganan"
               value={fmtNum(data.audienceTotals.optedOutPeriod)}
               tone="warning"
             />
             <KpiCard
               icon={Percent}
-              label="Net growth"
+              label="Pertumbuhan bersih"
               value={fmtPct(data.audienceTotals.growthRate)}
               hint={`${data.audienceTotals.netGrowth >= 0 ? "+" : ""}${fmtNum(data.audienceTotals.netGrowth)}`}
               tone={data.audienceTotals.netGrowth >= 0 ? "success" : "destructive"}
@@ -398,7 +404,7 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
           </div>
           <Card>
             <CardHeader>
-              <CardTitle>Audience growth</CardTitle>
+              <CardTitle>Pertumbuhan audiens</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={320}>
@@ -425,10 +431,10 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                     dataKey="cumulative"
                     stroke={COLORS[0]}
                     fill="url(#g-cum)"
-                    name="Cumulative net"
+                    name="Bersih kumulatif"
                   />
-                  <Bar dataKey="optedIn" fill={COLORS[1]} name="Opt-in" />
-                  <Bar dataKey="optedOut" fill={COLORS[5]} name="Opt-out" />
+                  <Bar dataKey="optedIn" fill={COLORS[1]} name="Berlangganan" />
+                  <Bar dataKey="optedOut" fill={COLORS[5]} name="Berhenti" />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
@@ -438,25 +444,30 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
         {/* REVENUE */}
         <TabsContent value="revenue" className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <KpiCard icon={DollarSign} label="Revenue" value={fmtCur(t.revenue)} tone="success" />
-            <KpiCard icon={DollarSign} label="Spend" value={fmtCur(t.cost)} />
+            <KpiCard
+              icon={DollarSign}
+              label="Pendapatan"
+              value={fmtCur(t.revenue)}
+              tone="success"
+            />
+            <KpiCard icon={DollarSign} label="Pengeluaran" value={fmtCur(t.cost)} />
             <KpiCard
               icon={TrendingUp}
               label="ROI"
               value={t.cost > 0 ? fmtPct(t.roi) : "—"}
               tone={t.roi >= 0 ? "success" : "destructive"}
             />
-            <KpiCard icon={Target} label="Conversions" value={fmtNum(t.replied + t.clicked)} />
+            <KpiCard icon={Target} label="Konversi" value={fmtNum(t.replied + t.clicked)} />
           </div>
           <Card>
             <CardHeader>
-              <CardTitle>Revenue by campaign</CardTitle>
+              <CardTitle>Pendapatan berdasarkan kampanye</CardTitle>
             </CardHeader>
             <CardContent>
               {data.campaignRevenue.every((c) => c.revenue === 0 && c.cost === 0) ? (
                 <p className="text-sm text-muted-foreground">
-                  No revenue or spend attribution recorded. Set <code>revenue</code> and{" "}
-                  <code>cost</code> in a campaign's audience snapshot to populate ROI.
+                  Belum ada pendapatan atau atribusi pengeluaran. Atur <code>revenue</code> dan{" "}
+                  <code>cost</code> pada cuplikan audiens kampanye untuk mengisi ROI.
                 </p>
               ) : (
                 <ResponsiveContainer width="100%" height={320}>
@@ -484,8 +495,13 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                       }}
                     />
                     <Legend />
-                    <Bar dataKey="revenue" fill={COLORS[1]} name="Revenue" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="cost" fill={COLORS[5]} name="Spend" radius={[0, 4, 4, 0]} />
+                    <Bar
+                      dataKey="revenue"
+                      fill={COLORS[1]}
+                      name="Pendapatan"
+                      radius={[0, 4, 4, 0]}
+                    />
+                    <Bar dataKey="cost" fill={COLORS[5]} name="Pengeluaran" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -493,16 +509,16 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>ROI leaderboard</CardTitle>
+              <CardTitle>Peringkat ROI</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Campaign</TableHead>
-                    <TableHead className="text-right">Revenue</TableHead>
-                    <TableHead className="text-right">Spend</TableHead>
-                    <TableHead className="text-right">Conversions</TableHead>
+                    <TableHead>Kampanye</TableHead>
+                    <TableHead className="text-right">Pendapatan</TableHead>
+                    <TableHead className="text-right">Pengeluaran</TableHead>
+                    <TableHead className="text-right">Konversi</TableHead>
                     <TableHead className="text-right">ROI</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -510,7 +526,7 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                   {data.campaignRevenue.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={5} className="text-center text-muted-foreground">
-                        No campaigns to report.
+                        Tidak ada kampanye untuk dilaporkan.
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -538,12 +554,12 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
         <TabsContent value="templates" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Template performance</CardTitle>
+              <CardTitle>Kinerja templat</CardTitle>
             </CardHeader>
             <CardContent>
               {data.templates.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No templated campaigns in this range.
+                  Tidak ada kampanye templat dalam rentang ini.
                 </p>
               ) : (
                 <>
@@ -576,13 +592,13 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                       <Bar
                         dataKey="readRate"
                         fill={COLORS[2]}
-                        name="Read rate"
+                        name="Tingkat dibaca"
                         radius={[4, 4, 0, 0]}
                       />
                       <Bar
                         dataKey="responseRate"
                         fill={COLORS[3]}
-                        name="Response rate"
+                        name="Tingkat respons"
                         radius={[4, 4, 0, 0]}
                       />
                     </BarChart>
@@ -590,11 +606,11 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Template</TableHead>
-                        <TableHead className="text-right">Campaigns</TableHead>
-                        <TableHead className="text-right">Delivered</TableHead>
-                        <TableHead className="text-right">Read %</TableHead>
-                        <TableHead className="text-right">Response %</TableHead>
+                        <TableHead>Templat</TableHead>
+                        <TableHead className="text-right">Kampanye</TableHead>
+                        <TableHead className="text-right">Diterima</TableHead>
+                        <TableHead className="text-right">Dibaca %</TableHead>
+                        <TableHead className="text-right">Respons %</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -619,11 +635,13 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
         <TabsContent value="segments" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Segment performance</CardTitle>
+              <CardTitle>Kinerja segmen</CardTitle>
             </CardHeader>
             <CardContent>
               {data.segments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No segments targeted in this range.</p>
+                <p className="text-sm text-muted-foreground">
+                  Tidak ada segmen yang ditargetkan dalam rentang ini.
+                </p>
               ) : (
                 <>
                   <ResponsiveContainer width="100%" height={280}>
@@ -655,19 +673,19 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                       <Bar
                         dataKey="readRate"
                         fill={COLORS[2]}
-                        name="Read rate"
+                        name="Tingkat dibaca"
                         radius={[4, 4, 0, 0]}
                       />
                       <Bar
                         dataKey="responseRate"
                         fill={COLORS[3]}
-                        name="Response rate"
+                        name="Tingkat respons"
                         radius={[4, 4, 0, 0]}
                       />
                       <Bar
                         dataKey="conversionRate"
                         fill={COLORS[1]}
-                        name="Conversion rate"
+                        name="Tingkat konversi"
                         radius={[4, 4, 0, 0]}
                       />
                     </BarChart>
@@ -675,12 +693,12 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Segment / list</TableHead>
-                        <TableHead className="text-right">Campaigns</TableHead>
-                        <TableHead className="text-right">Delivered</TableHead>
-                        <TableHead className="text-right">Read %</TableHead>
-                        <TableHead className="text-right">Response %</TableHead>
-                        <TableHead className="text-right">Conversion %</TableHead>
+                        <TableHead>Segmen / daftar</TableHead>
+                        <TableHead className="text-right">Kampanye</TableHead>
+                        <TableHead className="text-right">Diterima</TableHead>
+                        <TableHead className="text-right">Dibaca %</TableHead>
+                        <TableHead className="text-right">Respons %</TableHead>
+                        <TableHead className="text-right">Konversi %</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -707,8 +725,8 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
           {data.abTests.length === 0 ? (
             <Card>
               <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                No A/B tests running in this range. Add variants to a campaign to compare
-                performance.
+                Tidak ada pengujian A/B yang berjalan dalam rentang ini. Tambahkan variasi pada
+                kampanye untuk membandingkan kinerjanya.
               </CardContent>
             </Card>
           ) : (
@@ -719,10 +737,11 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                     <span className="truncate">{test.campaignName}</span>
                     {test.winnerId ? (
                       <Badge className="gap-1">
-                        <Trophy className="h-3 w-3" /> Winner selected · {fmtPct(test.lift)} lift
+                        <Trophy className="h-3 w-3" /> Pemenang dipilih · kenaikan{" "}
+                        {fmtPct(test.lift)}
                       </Badge>
                     ) : (
-                      <Badge variant="outline">Running</Badge>
+                      <Badge variant="outline">Berjalan</Badge>
                     )}
                   </CardTitle>
                 </CardHeader>
@@ -745,7 +764,7 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                         }}
                       />
                       <Legend />
-                      <Bar dataKey="readRate" name="Read rate" radius={[4, 4, 0, 0]}>
+                      <Bar dataKey="readRate" name="Tingkat dibaca" radius={[4, 4, 0, 0]}>
                         {test.variants.map((v, i) => (
                           <Cell
                             key={v.id}
@@ -755,13 +774,13 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                       </Bar>
                       <Bar
                         dataKey="responseRate"
-                        name="Response rate"
+                        name="Tingkat respons"
                         fill={COLORS[3]}
                         radius={[4, 4, 0, 0]}
                       />
                       <Bar
                         dataKey="clickRate"
-                        name="Click rate"
+                        name="Tingkat klik"
                         fill={COLORS[4]}
                         radius={[4, 4, 0, 0]}
                       />
@@ -770,13 +789,13 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Variant</TableHead>
-                        <TableHead className="text-right">Weight</TableHead>
-                        <TableHead className="text-right">Sent</TableHead>
-                        <TableHead className="text-right">Read %</TableHead>
-                        <TableHead className="text-right">Response %</TableHead>
-                        <TableHead className="text-right">Click %</TableHead>
-                        <TableHead>Result</TableHead>
+                        <TableHead>Variasi</TableHead>
+                        <TableHead className="text-right">Bobot</TableHead>
+                        <TableHead className="text-right">Terkirim</TableHead>
+                        <TableHead className="text-right">Dibaca %</TableHead>
+                        <TableHead className="text-right">Respons %</TableHead>
+                        <TableHead className="text-right">Klik %</TableHead>
+                        <TableHead>Hasil</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -791,7 +810,7 @@ export function MarketingAnalytics({ workspaceId }: { workspaceId: string }) {
                           <TableCell>
                             {v.isWinner ? (
                               <Badge className="gap-1">
-                                <Trophy className="h-3 w-3" /> Winner
+                                <Trophy className="h-3 w-3" /> Pemenang
                               </Badge>
                             ) : (
                               <span className="text-muted-foreground text-xs">—</span>

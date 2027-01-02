@@ -20,6 +20,12 @@ describe("Google Review widget eligibility", () => {
     expect(isGoogleReviewEligible(config, 3, false)).toBe(false);
   });
 
+  it("offers a review for NPS promoters even when CSAT is below threshold", () => {
+    expect(isGoogleReviewEligible(config, 2, false, 9)).toBe(true);
+    expect(isGoogleReviewEligible(config, 2, false, 10)).toBe(true);
+    expect(isGoogleReviewEligible(config, 2, false, 8)).toBe(false);
+  });
+
   it("rejects disabled configuration, unsafe URLs, and recent repeats", () => {
     expect(isGoogleReviewEligible({ ...config, enabled: false }, 5, false)).toBe(false);
     expect(isGoogleReviewEligible({ ...config, url: "http://example.com/review" }, 5, false)).toBe(

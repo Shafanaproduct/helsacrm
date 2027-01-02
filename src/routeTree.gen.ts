@@ -352,6 +352,7 @@ import { Route as ApiPublicBrandingSplatRouteImport } from './routes/api/public/
 import { Route as ApiPublicCallsRetentionSweepRouteImport } from './routes/api/public/calls/retention-sweep'
 import { Route as ApiPublicHealthReadyRouteImport } from './routes/api/public/health.ready'
 import { Route as ApiPublicHooksAnalyzeConversationsRouteImport } from './routes/api/public/hooks/analyze-conversations'
+import { Route as ApiPublicHooksAutoResolveConversationsRouteImport } from './routes/api/public/hooks/auto-resolve-conversations'
 import { Route as ApiPublicHooksBirthdayRemindersRouteImport } from './routes/api/public/hooks/birthday-reminders'
 import { Route as ApiPublicHooksCampaignDispatchRouteImport } from './routes/api/public/hooks/campaign-dispatch'
 import { Route as ApiPublicHooksCleanupMediaRouteImport } from './routes/api/public/hooks/cleanup-media'
@@ -406,6 +407,7 @@ import { Route as ApiPublicWidgetBeaconRouteImport } from './routes/api/public/w
 import { Route as ApiPublicWidgetChatRouteImport } from './routes/api/public/widget/chat'
 import { Route as ApiPublicWidgetConversationsRouteImport } from './routes/api/public/widget/conversations'
 import { Route as ApiPublicWidgetEmbedRouteImport } from './routes/api/public/widget/embed'
+import { Route as ApiPublicWidgetEndRouteImport } from './routes/api/public/widget/end'
 import { Route as ApiPublicWidgetHealthRouteImport } from './routes/api/public/widget/health'
 import { Route as ApiPublicWidgetHistoryRouteImport } from './routes/api/public/widget/history'
 import { Route as ApiPublicWidgetLinkPreviewRouteImport } from './routes/api/public/widget/link-preview'
@@ -2373,6 +2375,12 @@ const ApiPublicHooksAnalyzeConversationsRoute =
     path: '/api/public/hooks/analyze-conversations',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksAutoResolveConversationsRoute =
+  ApiPublicHooksAutoResolveConversationsRouteImport.update({
+    id: '/api/public/hooks/auto-resolve-conversations',
+    path: '/api/public/hooks/auto-resolve-conversations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksBirthdayRemindersRoute =
   ApiPublicHooksBirthdayRemindersRouteImport.update({
     id: '/api/public/hooks/birthday-reminders',
@@ -2677,6 +2685,11 @@ const ApiPublicWidgetConversationsRoute =
 const ApiPublicWidgetEmbedRoute = ApiPublicWidgetEmbedRouteImport.update({
   id: '/api/public/widget/embed',
   path: '/api/public/widget/embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWidgetEndRoute = ApiPublicWidgetEndRouteImport.update({
+  id: '/api/public/widget/end',
+  path: '/api/public/widget/end',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicWidgetHealthRoute = ApiPublicWidgetHealthRouteImport.update({
@@ -3189,6 +3202,7 @@ export interface FileRoutesByFullPath {
   '/api/public/calls/retention-sweep': typeof ApiPublicCallsRetentionSweepRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
   '/api/public/hooks/analyze-conversations': typeof ApiPublicHooksAnalyzeConversationsRoute
+  '/api/public/hooks/auto-resolve-conversations': typeof ApiPublicHooksAutoResolveConversationsRoute
   '/api/public/hooks/birthday-reminders': typeof ApiPublicHooksBirthdayRemindersRoute
   '/api/public/hooks/campaign-dispatch': typeof ApiPublicHooksCampaignDispatchRoute
   '/api/public/hooks/cleanup-media': typeof ApiPublicHooksCleanupMediaRoute
@@ -3243,6 +3257,7 @@ export interface FileRoutesByFullPath {
   '/api/public/widget/chat': typeof ApiPublicWidgetChatRoute
   '/api/public/widget/conversations': typeof ApiPublicWidgetConversationsRoute
   '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
+  '/api/public/widget/end': typeof ApiPublicWidgetEndRoute
   '/api/public/widget/health': typeof ApiPublicWidgetHealthRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/link-preview': typeof ApiPublicWidgetLinkPreviewRoute
@@ -3606,6 +3621,7 @@ export interface FileRoutesByTo {
   '/api/public/calls/retention-sweep': typeof ApiPublicCallsRetentionSweepRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
   '/api/public/hooks/analyze-conversations': typeof ApiPublicHooksAnalyzeConversationsRoute
+  '/api/public/hooks/auto-resolve-conversations': typeof ApiPublicHooksAutoResolveConversationsRoute
   '/api/public/hooks/birthday-reminders': typeof ApiPublicHooksBirthdayRemindersRoute
   '/api/public/hooks/campaign-dispatch': typeof ApiPublicHooksCampaignDispatchRoute
   '/api/public/hooks/cleanup-media': typeof ApiPublicHooksCleanupMediaRoute
@@ -3660,6 +3676,7 @@ export interface FileRoutesByTo {
   '/api/public/widget/chat': typeof ApiPublicWidgetChatRoute
   '/api/public/widget/conversations': typeof ApiPublicWidgetConversationsRoute
   '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
+  '/api/public/widget/end': typeof ApiPublicWidgetEndRoute
   '/api/public/widget/health': typeof ApiPublicWidgetHealthRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/link-preview': typeof ApiPublicWidgetLinkPreviewRoute
@@ -4036,6 +4053,7 @@ export interface FileRoutesById {
   '/api/public/calls/retention-sweep': typeof ApiPublicCallsRetentionSweepRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
   '/api/public/hooks/analyze-conversations': typeof ApiPublicHooksAnalyzeConversationsRoute
+  '/api/public/hooks/auto-resolve-conversations': typeof ApiPublicHooksAutoResolveConversationsRoute
   '/api/public/hooks/birthday-reminders': typeof ApiPublicHooksBirthdayRemindersRoute
   '/api/public/hooks/campaign-dispatch': typeof ApiPublicHooksCampaignDispatchRoute
   '/api/public/hooks/cleanup-media': typeof ApiPublicHooksCleanupMediaRoute
@@ -4090,6 +4108,7 @@ export interface FileRoutesById {
   '/api/public/widget/chat': typeof ApiPublicWidgetChatRoute
   '/api/public/widget/conversations': typeof ApiPublicWidgetConversationsRoute
   '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
+  '/api/public/widget/end': typeof ApiPublicWidgetEndRoute
   '/api/public/widget/health': typeof ApiPublicWidgetHealthRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/link-preview': typeof ApiPublicWidgetLinkPreviewRoute
@@ -4465,6 +4484,7 @@ export interface FileRouteTypes {
     | '/api/public/calls/retention-sweep'
     | '/api/public/health/ready'
     | '/api/public/hooks/analyze-conversations'
+    | '/api/public/hooks/auto-resolve-conversations'
     | '/api/public/hooks/birthday-reminders'
     | '/api/public/hooks/campaign-dispatch'
     | '/api/public/hooks/cleanup-media'
@@ -4519,6 +4539,7 @@ export interface FileRouteTypes {
     | '/api/public/widget/chat'
     | '/api/public/widget/conversations'
     | '/api/public/widget/embed'
+    | '/api/public/widget/end'
     | '/api/public/widget/health'
     | '/api/public/widget/history'
     | '/api/public/widget/link-preview'
@@ -4882,6 +4903,7 @@ export interface FileRouteTypes {
     | '/api/public/calls/retention-sweep'
     | '/api/public/health/ready'
     | '/api/public/hooks/analyze-conversations'
+    | '/api/public/hooks/auto-resolve-conversations'
     | '/api/public/hooks/birthday-reminders'
     | '/api/public/hooks/campaign-dispatch'
     | '/api/public/hooks/cleanup-media'
@@ -4936,6 +4958,7 @@ export interface FileRouteTypes {
     | '/api/public/widget/chat'
     | '/api/public/widget/conversations'
     | '/api/public/widget/embed'
+    | '/api/public/widget/end'
     | '/api/public/widget/health'
     | '/api/public/widget/history'
     | '/api/public/widget/link-preview'
@@ -5311,6 +5334,7 @@ export interface FileRouteTypes {
     | '/api/public/calls/retention-sweep'
     | '/api/public/health/ready'
     | '/api/public/hooks/analyze-conversations'
+    | '/api/public/hooks/auto-resolve-conversations'
     | '/api/public/hooks/birthday-reminders'
     | '/api/public/hooks/campaign-dispatch'
     | '/api/public/hooks/cleanup-media'
@@ -5365,6 +5389,7 @@ export interface FileRouteTypes {
     | '/api/public/widget/chat'
     | '/api/public/widget/conversations'
     | '/api/public/widget/embed'
+    | '/api/public/widget/end'
     | '/api/public/widget/health'
     | '/api/public/widget/history'
     | '/api/public/widget/link-preview'
@@ -5481,6 +5506,7 @@ export interface RootRouteChildren {
   ApiPublicBrandingSplatRoute: typeof ApiPublicBrandingSplatRoute
   ApiPublicCallsRetentionSweepRoute: typeof ApiPublicCallsRetentionSweepRoute
   ApiPublicHooksAnalyzeConversationsRoute: typeof ApiPublicHooksAnalyzeConversationsRoute
+  ApiPublicHooksAutoResolveConversationsRoute: typeof ApiPublicHooksAutoResolveConversationsRoute
   ApiPublicHooksBirthdayRemindersRoute: typeof ApiPublicHooksBirthdayRemindersRoute
   ApiPublicHooksCampaignDispatchRoute: typeof ApiPublicHooksCampaignDispatchRoute
   ApiPublicHooksCleanupMediaRoute: typeof ApiPublicHooksCleanupMediaRoute
@@ -5535,6 +5561,7 @@ export interface RootRouteChildren {
   ApiPublicWidgetChatRoute: typeof ApiPublicWidgetChatRoute
   ApiPublicWidgetConversationsRoute: typeof ApiPublicWidgetConversationsRoute
   ApiPublicWidgetEmbedRoute: typeof ApiPublicWidgetEmbedRoute
+  ApiPublicWidgetEndRoute: typeof ApiPublicWidgetEndRoute
   ApiPublicWidgetHealthRoute: typeof ApiPublicWidgetHealthRoute
   ApiPublicWidgetHistoryRoute: typeof ApiPublicWidgetHistoryRoute
   ApiPublicWidgetLinkPreviewRoute: typeof ApiPublicWidgetLinkPreviewRoute
@@ -7964,6 +7991,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAnalyzeConversationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/auto-resolve-conversations': {
+      id: '/api/public/hooks/auto-resolve-conversations'
+      path: '/api/public/hooks/auto-resolve-conversations'
+      fullPath: '/api/public/hooks/auto-resolve-conversations'
+      preLoaderRoute: typeof ApiPublicHooksAutoResolveConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/birthday-reminders': {
       id: '/api/public/hooks/birthday-reminders'
       path: '/api/public/hooks/birthday-reminders'
@@ -8340,6 +8374,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/widget/embed'
       fullPath: '/api/public/widget/embed'
       preLoaderRoute: typeof ApiPublicWidgetEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/widget/end': {
+      id: '/api/public/widget/end'
+      path: '/api/public/widget/end'
+      fullPath: '/api/public/widget/end'
+      preLoaderRoute: typeof ApiPublicWidgetEndRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/widget/health': {
@@ -9508,6 +9549,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCallsRetentionSweepRoute: ApiPublicCallsRetentionSweepRoute,
   ApiPublicHooksAnalyzeConversationsRoute:
     ApiPublicHooksAnalyzeConversationsRoute,
+  ApiPublicHooksAutoResolveConversationsRoute:
+    ApiPublicHooksAutoResolveConversationsRoute,
   ApiPublicHooksBirthdayRemindersRoute: ApiPublicHooksBirthdayRemindersRoute,
   ApiPublicHooksCampaignDispatchRoute: ApiPublicHooksCampaignDispatchRoute,
   ApiPublicHooksCleanupMediaRoute: ApiPublicHooksCleanupMediaRoute,
@@ -9564,6 +9607,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWidgetChatRoute: ApiPublicWidgetChatRoute,
   ApiPublicWidgetConversationsRoute: ApiPublicWidgetConversationsRoute,
   ApiPublicWidgetEmbedRoute: ApiPublicWidgetEmbedRoute,
+  ApiPublicWidgetEndRoute: ApiPublicWidgetEndRoute,
   ApiPublicWidgetHealthRoute: ApiPublicWidgetHealthRoute,
   ApiPublicWidgetHistoryRoute: ApiPublicWidgetHistoryRoute,
   ApiPublicWidgetLinkPreviewRoute: ApiPublicWidgetLinkPreviewRoute,

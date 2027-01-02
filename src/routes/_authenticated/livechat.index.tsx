@@ -40,14 +40,15 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { useZonedDateFormatter } from "@/hooks/use-timezone";
 import { formatDistanceToNow } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 
 export const Route = createFileRoute("/_authenticated/livechat/")({
   head: () => ({
     meta: [
-      { title: "Live Chat" },
+      { title: "Obrolan Langsung" },
       {
         name: "description",
-        content: "Visitors, intelligent routing, agent presence and the live-chat queue.",
+        content: "Pengunjung, perutean cerdas, status agen, dan antrean obrolan langsung.",
       },
     ],
   }),
@@ -97,25 +98,25 @@ function LiveChatPage() {
 
   return (
     <div>
-      <AppTopbar title="Live Chat" subtitle="Widget, visitors, routing & queue" />
+      <AppTopbar title="Obrolan Langsung" subtitle="Widget, pengunjung, perutean, dan antrean" />
       <div className="p-6 max-w-7xl mx-auto w-full">
         <Tabs defaultValue="visitors">
           <TabsList>
             <TabsTrigger value="visitors">
               <Users className="mr-2 h-4 w-4" />
-              Visitors
+              Pengunjung
             </TabsTrigger>
             <TabsTrigger value="agents">
               <Headphones className="mr-2 h-4 w-4" />
-              Agents
+              Agen
             </TabsTrigger>
             <TabsTrigger value="queue">
               <ListOrdered className="mr-2 h-4 w-4" />
-              Queue
+              Antrean
             </TabsTrigger>
             <TabsTrigger value="routing">
               <RouteIcon className="mr-2 h-4 w-4" />
-              Routing Rules
+              Aturan Perutean
             </TabsTrigger>
             <TabsTrigger value="simulator">
               <Sparkles className="mr-2 h-4 w-4" />
@@ -163,9 +164,9 @@ function VisitorsTab({ workspaceId }: { workspaceId: string }) {
     return (
       <div className="rounded-control border border-border p-12 text-center">
         <Globe className="mx-auto h-8 w-8 text-muted-foreground" />
-        <h3 className="mt-4 text-lg font-medium">No visitors yet</h3>
+        <h3 className="mt-4 text-lg font-medium">Belum ada pengunjung</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Install the widget on your site and visitors will show up here in real time.
+          Pasang widget di situs Anda agar pengunjung tampil di sini secara langsung.
         </p>
       </div>
     );
@@ -175,13 +176,13 @@ function VisitorsTab({ workspaceId }: { workspaceId: string }) {
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
           <tr>
-            <th className="px-4 py-2">Visitor</th>
-            <th className="px-4 py-2">Contact</th>
-            <th className="px-4 py-2">Location</th>
-            <th className="px-4 py-2">Device</th>
-            <th className="px-4 py-2">Source</th>
-            <th className="px-4 py-2">Visits</th>
-            <th className="px-4 py-2">Last seen</th>
+            <th className="px-4 py-2">Pengunjung</th>
+            <th className="px-4 py-2">Kontak</th>
+            <th className="px-4 py-2">Lokasi</th>
+            <th className="px-4 py-2">Perangkat</th>
+            <th className="px-4 py-2">Sumber</th>
+            <th className="px-4 py-2">Kunjungan</th>
+            <th className="px-4 py-2">Terakhir terlihat</th>
           </tr>
         </thead>
         <tbody>
@@ -195,14 +196,14 @@ function VisitorsTab({ workspaceId }: { workspaceId: string }) {
                     params={{ visitorId: v.id }}
                     className="hover:underline"
                   >
-                    {v.display_name ?? `Visitor ${v.visitor_key.slice(0, 6)}`}
+                    {v.display_name ?? `Pengunjung ${v.visitor_key.slice(0, 6)}`}
                   </Link>
                   {returning && (
                     <Badge variant="secondary" className="ml-2">
-                      Returning
+                      Kembali
                     </Badge>
                   )}
-                  {v.contact_id && <Badge className="ml-2">Known</Badge>}
+                  {v.contact_id && <Badge className="ml-2">Teridentifikasi</Badge>}
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">{v.email ?? v.phone ?? "—"}</td>
                 <td className="px-4 py-2 text-muted-foreground">
@@ -216,7 +217,10 @@ function VisitorsTab({ workspaceId }: { workspaceId: string }) {
                 </td>
                 <td className="px-4 py-2">{v.visits_count}</td>
                 <td className="px-4 py-2 text-muted-foreground">
-                  {formatDistanceToNow(new Date(v.last_seen_at), { addSuffix: true })}
+                  {formatDistanceToNow(new Date(v.last_seen_at), {
+                    addSuffix: true,
+                    locale: idLocale,
+                  })}
                 </td>
               </tr>
             );
@@ -249,6 +253,59 @@ const PRESENCE_STYLES: Record<string, string> = {
   offline: "bg-muted-foreground/40",
 };
 
+const PRESENCE_LABELS: Record<string, string> = {
+  online: "Online",
+  away: "Tidak di tempat",
+  busy: "Sibuk",
+  offline: "Offline",
+};
+
+const PRIORITY_LABELS: Record<string, string> = {
+  urgent: "Mendesak",
+  high: "Tinggi",
+  normal: "Normal",
+  low: "Rendah",
+};
+
+const ROUTE_LABELS: Record<string, string> = {
+  ai: "AI",
+  department: "Departemen",
+  agent: "Agen",
+  queue: "Antrean",
+};
+
+const STRATEGY_LABELS: Record<string, string> = {
+  auto: "Otomatis",
+  round_robin: "Bergiliran",
+  least_busy: "Beban paling sedikit",
+  department: "Departemen",
+  skill: "Keahlian",
+};
+
+const QUEUE_STATUS_LABELS: Record<string, string> = {
+  waiting: "Menunggu",
+  assigned: "Ditugaskan",
+};
+
+function routingReasonLabel(reason: string): string {
+  const strategyMatch =
+    /^(auto|round_robin|least_busy|department|skill) in (department|workspace)$/.exec(reason);
+  if (strategyMatch) {
+    const scope = strategyMatch[2] === "department" ? "departemen" : "ruang kerja";
+    return `${STRATEGY_LABELS[strategyMatch[1]]} di ${scope}`;
+  }
+
+  const labels: Record<string, string> = {
+    "VIP fast-track (least busy)": "Jalur prioritas VIP (beban agen paling rendah)",
+    "Rule pinned agent": "Agen ditetapkan oleh aturan",
+    "No agent available — queued": "Tidak ada agen tersedia — dimasukkan ke antrean",
+    "Rule sends to queue": "Aturan mengarahkan ke antrean",
+    "Rule sends to AI": "Aturan mengarahkan ke AI",
+    "No rule matched — default AI": "Tidak ada aturan yang cocok — menggunakan AI secara default",
+  };
+  return labels[reason] ?? reason;
+}
+
 function AgentsTab({ workspaceId }: { workspaceId: string }) {
   const qc = useQueryClient();
   const q = useQuery({
@@ -277,14 +334,14 @@ function AgentsTab({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Agents" value={String(total)} />
+        <StatCard label="Agen" value={String(total)} />
         <StatCard label="Online" value={String(online)} tone="success" />
-        <StatCard label="Busy / Away" value={`${busy} / ${away}`} />
-        <StatCard label="Load" value={`${totalLoad} / ${capacity || "∞"}`} />
+        <StatCard label="Sibuk / Tidak di tempat" value={`${busy} / ${away}`} />
+        <StatCard label="Beban" value={`${totalLoad} / ${capacity || "∞"}`} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-control border border-border p-3">
-        <span className="text-sm font-medium">My status</span>
+        <span className="text-sm font-medium">Status saya</span>
         {(["online", "away", "busy", "offline"] as const).map((p) => (
           <Button
             key={p}
@@ -294,7 +351,7 @@ function AgentsTab({ workspaceId }: { workspaceId: string }) {
             className="capitalize"
           >
             <span className={`mr-2 h-2 w-2 rounded-full ${PRESENCE_STYLES[p]}`} />
-            {p}
+            {PRESENCE_LABELS[p]}
           </Button>
         ))}
       </div>
@@ -303,12 +360,12 @@ function AgentsTab({ workspaceId }: { workspaceId: string }) {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr>
-              <th className="px-4 py-2">Agent</th>
-              <th className="px-4 py-2">Presence</th>
-              <th className="px-4 py-2">Load</th>
-              <th className="px-4 py-2">Skills</th>
-              <th className="px-4 py-2">Languages</th>
-              <th className="px-4 py-2">Last active</th>
+              <th className="px-4 py-2">Agen</th>
+              <th className="px-4 py-2">Status</th>
+              <th className="px-4 py-2">Beban</th>
+              <th className="px-4 py-2">Keahlian</th>
+              <th className="px-4 py-2">Bahasa</th>
+              <th className="px-4 py-2">Terakhir aktif</th>
             </tr>
           </thead>
           <tbody>
@@ -319,7 +376,7 @@ function AgentsTab({ workspaceId }: { workspaceId: string }) {
                   <span
                     className={`mr-2 inline-block h-2 w-2 rounded-full ${PRESENCE_STYLES[a.presence] ?? PRESENCE_STYLES.offline}`}
                   />
-                  {a.presence}
+                  {PRESENCE_LABELS[a.presence] ?? a.presence}
                 </td>
                 <td className="px-4 py-2">
                   <div className="flex items-center gap-2">
@@ -351,7 +408,10 @@ function AgentsTab({ workspaceId }: { workspaceId: string }) {
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">
                   {a.last_active_at
-                    ? formatDistanceToNow(new Date(a.last_active_at), { addSuffix: true })
+                    ? formatDistanceToNow(new Date(a.last_active_at), {
+                        addSuffix: true,
+                        locale: idLocale,
+                      })
                     : "—"}
                 </td>
               </tr>
@@ -359,7 +419,7 @@ function AgentsTab({ workspaceId }: { workspaceId: string }) {
             {agents.length === 0 && (
               <tr>
                 <td colSpan={6} className="p-8 text-center text-sm text-muted-foreground">
-                  No agents yet. Set your status above to appear here.
+                  Belum ada agen. Atur status Anda di atas agar tampil di sini.
                 </td>
               </tr>
             )}
@@ -415,7 +475,7 @@ function QueueTab({ workspaceId }: { workspaceId: string }) {
   const claim = useMutation({
     mutationFn: (queueId: string) => claimFromQueue({ data: { workspaceId, queueId } }),
     onSuccess: () => {
-      toast.success("Conversation claimed");
+      toast.success("Percakapan berhasil diambil");
       qc.invalidateQueries({ queryKey: ["livechat-queue", workspaceId] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -425,7 +485,7 @@ function QueueTab({ workspaceId }: { workspaceId: string }) {
   if (!rows.length) {
     return (
       <div className="rounded-control border border-border p-8 text-center text-sm text-muted-foreground">
-        The queue is empty. New handoffs will appear here in real time.
+        Antrean kosong. Percakapan yang dialihkan akan tampil di sini secara langsung.
       </div>
     );
   }
@@ -435,10 +495,10 @@ function QueueTab({ workspaceId }: { workspaceId: string }) {
         <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
           <tr>
             <th className="px-4 py-2">#</th>
-            <th className="px-4 py-2">Priority</th>
-            <th className="px-4 py-2">Skills</th>
-            <th className="px-4 py-2">Reason</th>
-            <th className="px-4 py-2">Waiting</th>
+            <th className="px-4 py-2">Prioritas</th>
+            <th className="px-4 py-2">Keahlian</th>
+            <th className="px-4 py-2">Alasan</th>
+            <th className="px-4 py-2">Waktu tunggu</th>
             <th className="px-4 py-2">Status</th>
             <th className="px-4 py-2"></th>
           </tr>
@@ -462,15 +522,20 @@ function QueueTab({ workspaceId }: { workspaceId: string }) {
               <td className="px-4 py-2 text-muted-foreground">{r.reason ?? "—"}</td>
               <td className="px-4 py-2 text-muted-foreground">
                 <Timer className="mr-1 inline h-3 w-3" />
-                {formatDistanceToNow(new Date(r.entered_at), { addSuffix: false })}
+                {formatDistanceToNow(new Date(r.entered_at), {
+                  addSuffix: false,
+                  locale: idLocale,
+                })}
               </td>
               <td className="px-4 py-2">
-                <Badge variant={r.status === "waiting" ? "outline" : "default"}>{r.status}</Badge>
+                <Badge variant={r.status === "waiting" ? "outline" : "default"}>
+                  {QUEUE_STATUS_LABELS[r.status] ?? r.status}
+                </Badge>
               </td>
               <td className="px-4 py-2 text-right">
                 {r.status === "waiting" && (
                   <Button size="sm" onClick={() => claim.mutate(r.id)} disabled={claim.isPending}>
-                    Claim
+                    Ambil
                   </Button>
                 )}
               </td>
@@ -493,7 +558,7 @@ function PriorityBadge({ value }: { value: string }) {
     <span
       className={`inline-flex rounded-control border px-2 py-0.5 text-[11px] capitalize ${styles[value] ?? styles.normal}`}
     >
-      {value}
+      {PRIORITY_LABELS[value] ?? value}
     </span>
   );
 }
@@ -511,7 +576,7 @@ function RulesTab({ workspaceId }: { workspaceId: string }) {
       upsertRoutingRule({
         data: {
           workspaceId,
-          name: "New rule",
+          name: "Aturan baru",
           priority: 100,
           enabled: true,
           matchPages: [],
@@ -528,7 +593,7 @@ function RulesTab({ workspaceId }: { workspaceId: string }) {
         },
       }),
     onSuccess: () => {
-      toast.success("Rule created");
+      toast.success("Aturan berhasil dibuat");
       qc.invalidateQueries({ queryKey: ["livechat-rules", workspaceId] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -544,18 +609,19 @@ function RulesTab({ workspaceId }: { workspaceId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Rules run in ascending priority order. First match wins; otherwise AI handles the chat.
+          Aturan dijalankan berdasarkan urutan prioritas. Kecocokan pertama digunakan; jika tidak
+          ada, AI akan menangani obrolan.
         </p>
         <Button size="sm" onClick={() => create.mutate()} disabled={create.isPending}>
           <Plus className="mr-2 h-4 w-4" />
-          New rule
+          Aturan baru
         </Button>
       </div>
       {q.isLoading ? (
         <Loader />
       ) : rules.length === 0 ? (
         <div className="rounded-control border border-border p-8 text-center text-sm text-muted-foreground">
-          No routing rules yet. All widget conversations route to AI by default.
+          Belum ada aturan perutean. Semua percakapan widget akan diarahkan ke AI secara default.
         </div>
       ) : (
         <div className="space-y-2">
@@ -637,7 +703,7 @@ function RuleCard({
         },
       }),
     onSuccess: () => {
-      toast.success("Rule saved");
+      toast.success("Aturan berhasil disimpan");
       qc.invalidateQueries({ queryKey: ["livechat-rules", workspaceId] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -652,17 +718,17 @@ function RuleCard({
             value={local.name}
             onChange={(e) => setLocal({ ...local, name: e.target.value })}
           />
-          <Badge variant="outline">{rule.route_to}</Badge>
-          <Badge variant="secondary">{rule.strategy}</Badge>
+          <Badge variant="outline">{ROUTE_LABELS[rule.route_to] ?? rule.route_to}</Badge>
+          <Badge variant="secondary">{STRATEGY_LABELS[rule.strategy] ?? rule.strategy}</Badge>
         </div>
         <div className="flex items-center gap-2">
           <Switch
             checked={local.enabled}
             onCheckedChange={(v) => setLocal({ ...local, enabled: v })}
           />
-          <span className="text-xs text-muted-foreground">Enabled</span>
+          <span className="text-xs text-muted-foreground">Aktif</span>
           <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>
-            Save
+            Simpan
           </Button>
           <Button size="sm" variant="ghost" onClick={onDelete}>
             <Trash2 className="h-4 w-4" />
@@ -672,90 +738,90 @@ function RuleCard({
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         <FieldNum
-          label="Priority"
+          label="Prioritas"
           value={local.priority}
           onChange={(v) => setLocal({ ...local, priority: v })}
         />
         <FieldSelect
-          label="Route to"
+          label="Arahkan ke"
           value={local.routeTo}
           onChange={(v) => setLocal({ ...local, routeTo: v as typeof local.routeTo })}
           options={[
             { v: "ai", l: "AI" },
-            { v: "department", l: "Department" },
-            { v: "agent", l: "Agent" },
-            { v: "queue", l: "Queue" },
+            { v: "department", l: "Departemen" },
+            { v: "agent", l: "Agen" },
+            { v: "queue", l: "Antrean" },
           ]}
         />
         <FieldSelect
-          label="Strategy"
+          label="Strategi"
           value={local.strategy}
           onChange={(v) => setLocal({ ...local, strategy: v as typeof local.strategy })}
           options={[
-            { v: "auto", l: "Auto (skill → least busy)" },
-            { v: "round_robin", l: "Round Robin" },
-            { v: "least_busy", l: "Least Busy Agent" },
-            { v: "department", l: "Department Only" },
-            { v: "skill", l: "Agent Skills" },
+            { v: "auto", l: "Otomatis (keahlian → agen paling sedikit beban)" },
+            { v: "round_robin", l: "Bergiliran" },
+            { v: "least_busy", l: "Agen dengan beban paling sedikit" },
+            { v: "department", l: "Hanya departemen" },
+            { v: "skill", l: "Keahlian agen" },
           ]}
         />
         <FieldTri
-          label="Business hours"
+          label="Jam operasional"
           value={local.hours}
           onChange={(v) => setLocal({ ...local, hours: v })}
-          labels={["Any", "Open only", "Closed only"]}
+          labels={["Semua", "Hanya buka", "Hanya tutup"]}
         />
 
         <FieldText
-          label="Pages (substrings)"
+          label="Halaman (bagian teks)"
           value={local.pages}
           onChange={(v) => setLocal({ ...local, pages: v })}
           placeholder="/pricing, /checkout"
         />
         <FieldText
-          label="Keywords"
+          label="Kata kunci"
           value={local.keywords}
           onChange={(v) => setLocal({ ...local, keywords: v })}
           placeholder="refund, cancel, human"
         />
         <FieldText
-          label="Countries (ISO)"
+          label="Negara (ISO)"
           value={local.country}
           onChange={(v) => setLocal({ ...local, country: v })}
-          placeholder="US, GB"
+          placeholder="ID, MY"
         />
         <FieldText
-          label="Languages"
+          label="Bahasa"
           value={local.language}
           onChange={(v) => setLocal({ ...local, language: v })}
-          placeholder="en, es, fr"
+          placeholder="id, en, ms"
         />
 
         <FieldText
-          label="Required skills"
+          label="Keahlian yang diperlukan"
           value={local.skills}
           onChange={(v) => setLocal({ ...local, skills: v })}
           placeholder="billing, tier2, vip"
         />
         <FieldText
-          label="Customer priority"
+          label="Prioritas pelanggan"
           value={local.priorityMatch}
           onChange={(v) => setLocal({ ...local, priorityMatch: v })}
           placeholder="high, urgent"
         />
         <FieldTri
-          label="VIP visitors"
+          label="Pengunjung VIP"
           value={local.vip}
           onChange={(v) => setLocal({ ...local, vip: v })}
-          labels={["Any", "VIP only", "Non-VIP only"]}
+          labels={["Semua", "Hanya VIP", "Bukan VIP"]}
         />
         <div className="md:col-span-1">
-          <Label className="text-xs">Auto-message</Label>
+          <Label className="text-xs">Pesan otomatis</Label>
           <Textarea
             rows={2}
             value={local.autoMessage}
             onChange={(e) => setLocal({ ...local, autoMessage: e.target.value })}
-            placeholder="You're being connected to a specialist"
+            placeholder="Anda akan dihubungkan dengan staf kami"
           />
         </div>
       </div>
@@ -862,24 +928,28 @@ function SimulatorTab({ workspaceId }: { workspaceId: string }) {
   const fmtZoned = useZonedDateFormatter();
   const [form, setForm] = useState({
     page: "/pricing",
-    message: "I want a refund",
-    country: "US",
-    language: "en",
+    message: "Saya ingin mengajukan pengembalian dana",
+    country: "ID",
+    language: "id",
     isVip: false,
     priority: "normal" as "low" | "normal" | "high" | "urgent",
   });
   const preview = useMutation({
     mutationFn: () => previewRouting({ data: { workspaceId, ...form } }),
-    onSuccess: () => toast.success("Routing simulated"),
+    onSuccess: () => toast.success("Simulasi perutean berhasil"),
     onError: (e: Error) => toast.error(e.message),
   });
   const d = preview.data;
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="space-y-3 rounded-control border border-border p-4">
-        <FieldText label="Page" value={form.page} onChange={(v) => setForm({ ...form, page: v })} />
+        <FieldText
+          label="Halaman"
+          value={form.page}
+          onChange={(v) => setForm({ ...form, page: v })}
+        />
         <div>
-          <Label className="text-xs">First message</Label>
+          <Label className="text-xs">Pesan pertama</Label>
           <Textarea
             rows={3}
             value={form.message}
@@ -888,95 +958,102 @@ function SimulatorTab({ workspaceId }: { workspaceId: string }) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <FieldText
-            label="Country"
+            label="Negara (kode ISO)"
             value={form.country}
             onChange={(v) => setForm({ ...form, country: v })}
           />
           <FieldText
-            label="Language"
+            label="Bahasa (kode)"
             value={form.language}
             onChange={(v) => setForm({ ...form, language: v })}
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <FieldSelect
-            label="Customer priority"
+            label="Prioritas pelanggan"
             value={form.priority}
             onChange={(v) => setForm({ ...form, priority: v as typeof form.priority })}
             options={[
-              { v: "low", l: "Low" },
+              { v: "low", l: "Rendah" },
               { v: "normal", l: "Normal" },
-              { v: "high", l: "High" },
-              { v: "urgent", l: "Urgent" },
+              { v: "high", l: "Tinggi" },
+              { v: "urgent", l: "Mendesak" },
             ]}
           />
           <div className="flex items-end gap-2">
             <Switch checked={form.isVip} onCheckedChange={(v) => setForm({ ...form, isVip: v })} />
-            <span className="text-sm">VIP visitor</span>
+            <span className="text-sm">Pengunjung VIP</span>
           </div>
         </div>
         <Button onClick={() => preview.mutate()} disabled={preview.isPending} className="w-full">
           <Sparkles className="mr-2 h-4 w-4" />
-          {preview.isPending ? "Simulating" : "Simulate routing"}
+          {preview.isPending ? "Menyimulasikan..." : "Simulasikan perutean"}
         </Button>
       </div>
 
       <div className="rounded-control border border-border p-4">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-medium">
-          <CircleDot className="h-4 w-4 text-primary" /> Decision
+          <CircleDot className="h-4 w-4 text-primary" /> Hasil perutean
         </h3>
         {preview.isPending && <Loader />}
         {preview.isError && !preview.isPending && (
           <div className="space-y-3">
             <p className="text-sm text-destructive">
-              {(preview.error as Error)?.message || "Simulation failed."}
+              {(preview.error as Error)?.message || "Simulasi gagal."}
             </p>
             <Button size="sm" variant="outline" onClick={() => preview.mutate()}>
-              Retry
+              Coba lagi
             </Button>
           </div>
         )}
         {d && !preview.isPending && (
           <dl className="space-y-2 text-sm">
-            <Row k="Route" v={<Badge>{d.route_to}</Badge>} />
-            <Row k="Strategy" v={<Badge variant="secondary">{d.strategy}</Badge>} />
+            <Row k="Tujuan" v={<Badge>{ROUTE_LABELS[d.route_to] ?? d.route_to}</Badge>} />
             <Row
-              k="Rule"
+              k="Strategi"
+              v={<Badge variant="secondary">{STRATEGY_LABELS[d.strategy] ?? d.strategy}</Badge>}
+            />
+            <Row
+              k="Aturan"
               v={
                 d.ruleId ? (
-                  <span title={d.ruleId}>{d.ruleName ?? "Unnamed rule"}</span>
+                  <span title={d.ruleId}>{d.ruleName ?? "Aturan tanpa nama"}</span>
                 ) : (
-                  <span className="text-muted-foreground">— none (default) —</span>
+                  <span className="text-muted-foreground">— tidak ada (default) —</span>
                 )
               }
             />
             <Row
-              k="Agent"
+              k="Agen"
               v={
                 d.agentId ? (
-                  <span title={d.agentId}>{d.agentName ?? "Agent"}</span>
+                  <span title={d.agentId}>{d.agentName ?? "Agen"}</span>
                 ) : (
-                  <span className="text-muted-foreground">n/a</span>
+                  <span className="text-muted-foreground">tidak tersedia</span>
                 )
               }
             />
             <Row
-              k="Department"
+              k="Departemen"
               v={
                 d.departmentId ? (
-                  <span title={d.departmentId}>{d.departmentName ?? "Department"}</span>
+                  <span title={d.departmentId}>{d.departmentName ?? "Departemen"}</span>
                 ) : (
-                  <span className="text-muted-foreground">n/a</span>
+                  <span className="text-muted-foreground">tidak tersedia</span>
                 )
               }
             />
-            <Row k="Reason" v={<span className="text-muted-foreground">{d.reason}</span>} />
+            <Row
+              k="Alasan"
+              v={<span className="text-muted-foreground">{routingReasonLabel(d.reason)}</span>}
+            />
             {d.queuePosition !== null && (
               <Row
-                k="Queue"
+                k="Antrean"
                 v={
                   <span>
-                    #{d.queuePosition} · ~{Math.round((d.estimatedWaitSeconds ?? 0) / 60)}m wait
+                    #{d.queuePosition} · perkiraan tunggu{" "}
+                    {Math.round((d.estimatedWaitSeconds ?? 0) / 60)} menit
                   </span>
                 }
               />
@@ -988,14 +1065,14 @@ function SimulatorTab({ workspaceId }: { workspaceId: string }) {
             )}
             {d.simulatedAt && (
               <p className="pt-2 text-xs text-muted-foreground">
-                Simulated at {fmtZoned(new Date(d.simulatedAt), { timeStyle: "short" })}
+                Disimulasikan pukul {fmtZoned(new Date(d.simulatedAt), { timeStyle: "short" })}
               </p>
             )}
           </dl>
         )}
         {!d && !preview.isPending && !preview.isError && (
           <p className="text-sm text-muted-foreground">
-            Run a simulation to see how the engine would route a session.
+            Jalankan simulasi untuk melihat bagaimana sistem akan mengarahkan sesi.
           </p>
         )}
       </div>

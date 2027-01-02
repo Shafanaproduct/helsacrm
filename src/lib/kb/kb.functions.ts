@@ -7,12 +7,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { chunkText, estimateTokens, slugify } from "./chunk";
+import { MAX_KB_IMAGE_BYTES } from "./image-utils";
 import { sanitizeSearchTerm } from "@/lib/api/postgrest-filters";
 
 // ==================== Types ====================
 
 export type KbStatus = "draft" | "published" | "archived";
-export type KbSourceType = "manual" | "markdown" | "pdf" | "docx" | "url" | "import";
+export type KbSourceType =
+  "manual" | "markdown" | "pdf" | "docx" | "url" | "import" | "csv" | "txt" | "faq" | "image";
 import { sbAny } from "@/lib/supabase/untyped";
 
 export interface KbCategory {
@@ -745,13 +747,57 @@ export const importKbFromStorage = createServerFn({ method: "POST" })
         filename: z.string(),
         title: z.string().optional(),
         categoryId: z.string().uuid().nullable().optional(),
-        extractedText: z.string().min(1),
-        sourceType: z.enum(["pdf", "docx", "markdown", "txt", "csv"]),
+        extractedText: z.string().optional(),
+        sourceType: z.enum(["pdf", "docx", "markdown", "txt", "csv", "image"]),
       })
       .parse(v),
   )
   .handler(async ({ data, context }): Promise<KbArticle> => {
     const supabase = sbAny(context.supabase);
+    let extractedText = data.extractedText?.trim() ?? "";
+
+    if (data.sourceType === "image") {
+      if (!/\.(png|jpe?g)$/i.test(data.filename)) {
+        throw new Error("Only PNG and JPEG images can be added to the knowledge base.");
+      }
+      if (!data.storagePath.startsWith(`${data.workspaceId}/`)) {
+        throw new Error("The image path does not belong to this workspace.");
+      }
+      const { data: image, error: downloadError } = await context.supabase.storage
+        .from("kb-sources")
+        .download(data.storagePath);
+      if (downloadError || !image) {
+        throw new Error(
+          `Could not read uploaded image: ${downloadError?.message ?? "file not found"}`,
+        );
+      }
+
+      try {
+        if (image.size > MAX_KB_IMAGE_BYTES) {
+          throw new Error("Image must be smaller than 5 MB.");
+        }
+        const { extractKbImageText } = await import("./image-extract.server");
+        extractedText = await extractKbImageText({
+          bytes: new Uint8Array(await image.arrayBuffer()),
+          filename: data.filename,
+          workspaceId: data.workspaceId,
+          userId: context.userId,
+        });
+      } catch (error) {
+        const { error: cleanupError } = await context.supabase.storage
+          .from("kb-sources")
+          .remove([data.storagePath]);
+        if (cleanupError) {
+          throw new Error(
+            `${error instanceof Error ? error.message : String(error)} Uploaded image cleanup failed: ${cleanupError.message}`,
+          );
+        }
+        throw error;
+      }
+    } else if (!extractedText) {
+      throw new Error("The uploaded document contains no extracted text.");
+    }
+
     const title = (data.title || data.filename.replace(/\.[a-z0-9]+$/i, "")).slice(0, 300);
     const nowIso = new Date().toISOString();
     const payload = {
@@ -760,7 +806,7 @@ export const importKbFromStorage = createServerFn({ method: "POST" })
       slug: slugify(title) || crypto.randomUUID().slice(0, 8),
       title,
       summary: null,
-      content_md: data.extractedText,
+      content_md: extractedText,
       status: "draft" as KbStatus,
       tags: [] as string[],
       keywords: [] as string[],

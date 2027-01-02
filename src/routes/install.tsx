@@ -464,7 +464,7 @@ function InstallWizard() {
                 {DEMO_MODE_ENABLED && (
                   <label className="flex items-center gap-2 text-sm">
                     <Checkbox checked={seedDemo} onCheckedChange={(v) => setSeedDemo(!!v)} />
-                    Seed sample contacts for exploring the CRM
+                    Buat data uji coba: tiket, SLA, eskalasi, dan kepuasan pelanggan
                   </label>
                 )}
                 <Button onClick={() => installMut.mutate()} disabled={installMut.isPending}>

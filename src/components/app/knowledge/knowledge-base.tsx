@@ -75,6 +75,7 @@ import {
 } from "@/hooks/use-kb";
 import { supabase } from "@/integrations/supabase/client";
 import { htmlToMarkdown, looksLikeHtml } from "@/lib/kb/paste-to-markdown";
+import { MAX_KB_IMAGE_BYTES } from "@/lib/kb/image-utils";
 // extract is dynamically imported at call time — see line 623.
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -812,12 +813,31 @@ function ImportDialog({
     setBusy(true);
     try {
       for (const file of Array.from(files)) {
-        setProgress(`Extracting ${file.name}`);
-        const { extractText } = await import("@/lib/kb/extract");
-        const { text, sourceType } = await extractText(file);
-        if (!text || text.length < 20) {
-          toast.error(`No readable text found in ${file.name}`);
-          continue;
+        const isImage =
+          /\.(png|jpe?g)$/i.test(file.name) ||
+          ["image/png", "image/jpeg", "image/jpg"].includes(file.type.toLowerCase());
+        let text: string | undefined;
+        let sourceType: "pdf" | "docx" | "markdown" | "txt" | "csv" | "image";
+        if (isImage) {
+          if (!/\.(png|jpe?g)$/i.test(file.name)) {
+            toast.error(`${file.name} must use a .png, .jpg, or .jpeg filename.`);
+            continue;
+          }
+          if (file.size > MAX_KB_IMAGE_BYTES) {
+            toast.error(`${file.name} exceeds the 5 MB image limit.`);
+            continue;
+          }
+          sourceType = "image";
+        } else {
+          setProgress(`Extracting ${file.name}`);
+          const { extractText } = await import("@/lib/kb/extract");
+          const extracted = await extractText(file);
+          text = extracted.text;
+          sourceType = extracted.sourceType;
+          if (!text || text.length < 20) {
+            toast.error(`No readable text found in ${file.name}`);
+            continue;
+          }
         }
         setProgress(`Uploading ${file.name}`);
         const path = `${workspaceId}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_")}`;
@@ -826,7 +846,7 @@ function ImportDialog({
           upsert: false,
         });
         if (upErr) throw new Error(upErr.message);
-        setProgress(`Importing ${file.name}`);
+        setProgress(isImage ? `Analyzing and importing ${file.name}` : `Importing ${file.name}`);
         await importMut.mutateAsync({
           workspaceId,
           storagePath: path,
@@ -856,8 +876,8 @@ function ImportDialog({
         <DialogHeader>
           <DialogTitle>Import documents</DialogTitle>
           <DialogDescription>
-            Upload PDF, DOCX, or Markdown files. Text is extracted, saved as a draft, and embedded
-            for AI retrieval.
+            Upload PDF, DOCX, Markdown, TXT, PNG, or JPG files. Text is extracted, saved as a draft,
+            and embedded for AI retrieval.
           </DialogDescription>
         </DialogHeader>
 
@@ -898,11 +918,11 @@ function ImportDialog({
           >
             <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm font-medium">Drop files here or click to browse</p>
-            <p className="text-xs text-muted-foreground">.pdf, .docx, .md, .txt</p>
+            <p className="text-xs text-muted-foreground">.pdf, .docx, .md, .txt, .png, .jpg</p>
             <input
               ref={inputRef}
               type="file"
-              accept=".pdf,.docx,.md,.markdown,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/markdown,text/plain"
+              accept=".pdf,.docx,.md,.markdown,.txt,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/markdown,text/plain,image/png,image/jpeg"
               multiple
               className="hidden"
               onChange={(e) => e.target.files && handleFiles(e.target.files)}

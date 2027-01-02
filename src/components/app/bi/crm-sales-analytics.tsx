@@ -148,7 +148,7 @@ export function CrmSalesAnalytics({ workspaceId }: { workspaceId: string }) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">CRM & Sales Analytics</h2>
+          <h2 className="text-lg font-semibold">Analitik CRM & Penjualan</h2>
           <p className="text-sm text-muted-foreground">
             Lead sources, pipeline health, revenue, and forecast — last {days} days.
           </p>
@@ -158,11 +158,11 @@ export function CrmSalesAnalytics({ workspaceId }: { workspaceId: string }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="7">Last 7 days</SelectItem>
-            <SelectItem value="30">Last 30 days</SelectItem>
-            <SelectItem value="90">Last 90 days</SelectItem>
-            <SelectItem value="180">Last 6 months</SelectItem>
-            <SelectItem value="365">Last 12 months</SelectItem>
+            <SelectItem value="7">7 hari terakhir</SelectItem>
+            <SelectItem value="30">30 hari terakhir</SelectItem>
+            <SelectItem value="90">90 hari terakhir</SelectItem>
+            <SelectItem value="180">6 bulan terakhir</SelectItem>
+            <SelectItem value="365">12 bulan terakhir</SelectItem>
           </SelectContent>
         </Select>
       </div>
